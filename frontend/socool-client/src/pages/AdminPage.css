@@ -1,0 +1,3277 @@
+
+/* =========================================
+   1. SO-COOL ADMIN PAGE - GLOBAL
+========================================= */
+
+.admin-page {
+    --admin-black: #20201e;
+    --admin-text: #292824;
+    --admin-gold: #bd9868;
+    --admin-gold-hover: #a98252;
+    --admin-cream: #f7f6f2;
+    --admin-white: #ffffff;
+    --admin-gray: #77766f;
+    --admin-border: #e9e5dd;
+
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--admin-cream);
+    color: var(--admin-text);
+    font-family: "Be Vietnam Pro", sans-serif;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   2. SIDEBAR - FIXED
+========================================= */
+
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    padding: 28px 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-shrink: 0;
+    background: var(--admin-black);
+    color: var(--admin-white);
+}
+
+.admin-sidebar h2 {
+    margin: 0 0 35px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 27px;
+    letter-spacing: 1px;
+}
+
+.admin-sidebar h2 span {
+    color: var(--admin-gold);
+}
+
+.admin-sidebar-label {
+    margin: 0 0 18px;
+    color: #96948e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.admin-menu-item {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #d0cfca;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-menu-item:hover {
+    background: rgba(189, 152, 104, 0.14);
+    color: #e4c69e;
+    transform: translateX(3px);
+}
+
+.admin-menu-item.active {
+    background: var(--admin-gold);
+    color: #24211c;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.admin-sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-sidebar-bottom button {
+    padding: 12px;
+    border: 1px solid #55534e;
+    border-radius: 7px;
+    background: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-sidebar-bottom button:hover {
+    border-color: var(--admin-gold);
+    background: rgba(189, 152, 104, 0.1);
+    color: #e4c69e;
+}
+
+/* =========================================
+   3. MAIN CONTENT - INDEPENDENT SCROLL
+========================================= */
+
+.admin-content {
+    flex: 1;
+    width: calc(100% - 250px);
+    min-width: 0;
+    min-height: 0;
+    height: 100vh;
+    margin-left: 250px;
+    padding: 32px 38px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+.admin-content::-webkit-scrollbar {
+    width: 7px;
+}
+
+.admin-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-content::-webkit-scrollbar-thumb {
+    background: #c8b69d;
+    border-radius: 10px;
+}
+
+.admin-content::-webkit-scrollbar-thumb:hover {
+    background: #a98252;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e5e1db;
+}
+
+.admin-header h1 {
+    margin: 0 0 8px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 27px;
+}
+
+.admin-header p {
+    margin: 0;
+    color: var(--admin-gray);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.admin-header > span {
+    color: var(--admin-gold-hover);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   4. WELCOME
+========================================= */
+
+.admin-welcome {
+    margin: 28px 0;
+    padding: 28px;
+    background: var(--admin-white);
+    border-radius: 12px;
+    border-left: 5px solid var(--admin-gold);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.admin-welcome h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+}
+
+.admin-welcome p {
+    margin: 0;
+    color: var(--admin-gray);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   5. OVERVIEW CARDS
+========================================= */
+
+.admin-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-stat-card {
+    width: 100%;
+    min-height: 130px;
+    padding: 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--admin-white);
+    border: 1px solid #eee9e1;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: #ddc7a9;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+}
+
+.admin-stat-card span {
+    color: var(--admin-gray);
+    font-size: 14px;
+}
+
+.admin-stat-card strong {
+    color: var(--admin-gold-hover);
+    font-family: "Montserrat", sans-serif;
+    font-size: 21px;
+}
+
+/* =========================================
+   6. PLACEHOLDER
+========================================= */
+
+.admin-placeholder {
+    margin-top: 28px;
+    padding: 28px;
+    background: #fff;
+    border-radius: 12px;
+    border-left: 5px solid var(--admin-gold);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.admin-placeholder h2 {
+    margin: 0 0 12px;
+    color: var(--admin-text);
+    font-size: 20px;
+}
+
+.admin-placeholder p {
+    margin: 0;
+    color: var(--admin-gray);
+    font-size: 14px;
+}
+
+/* =========================================
+   7. PRODUCT MANAGEMENT
+========================================= */
+
+.admin-product-section {
+    margin-top: 28px;
+}
+
+.admin-product-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-product-toolbar h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* Nút thêm sản phẩm */
+
+.admin-btn-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background: #aa8558;
+    color: white;
+    border: 1px solid #aa8558;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-btn-add:hover {
+    background: #927049;
+    border-color: #927049;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(146, 112, 73, 0.18);
+}
+
+.admin-btn-add:active {
+    transform: scale(0.97);
+}
+
+/* =========================================
+   8. PRODUCT FILTER TABS
+========================================= */
+
+.admin-product-filters {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-product-filters button {
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #eeece7;
+    color: #69665f;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-product-filters button:hover {
+    background: #e8dfd1;
+    color: #705638;
+    transform: translateY(-1px);
+}
+
+.admin-product-filters button.selected {
+    background: #292824;
+    color: #f1d8b5;
+    border-color: #292824;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.admin-product-filters button.selected:hover {
+    background: #403d36;
+    color: #f5dfc2;
+}
+
+.admin-product-filters button:active {
+    transform: scale(0.97);
+}
+
+/* =========================================
+   9. PRODUCT TABLE
+========================================= */
+
+.admin-table-wrapper {
+    width: 100%;
+    height: 75vh;
+    max-height: 75vh;
+    min-height: 0;
+    overflow: auto;
+
+    background: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.admin-product-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+/* Giữ cố định hàng tiêu đề bảng sản phẩm */
+.admin-product-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f1eee8;
+}
+
+.admin-product-table th,
+.admin-product-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eeeae3;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.admin-product-table th {
+    background: #f1eee8;
+    color: #514b42;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-product-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.admin-product-table tbody tr:hover {
+    background: #faf8f4;
+}
+
+.admin-product-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-product-image {
+    display: block;
+    width: 55px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #f1eee8;
+    transition: transform 0.25s ease;
+}
+
+.admin-product-image:hover {
+    transform: scale(1.08);
+}
+
+.admin-no-image {
+    color: #99948b;
+    font-size: 12px;
+}
+
+/* Các nút thao tác trong bảng */
+
+.admin-product-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-btn-edit,
+.admin-btn-hide,
+.admin-btn-restore {
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+/* Nút sửa */
+
+.admin-btn-edit {
+    background: #e9edf2;
+    color: #52667c;
+    border-color: #dce3eb;
+}
+
+.admin-btn-edit:hover {
+    background: #dce5ee;
+    color: #3c526a;
+    transform: translateY(-2px);
+}
+
+/* Nút ẩn */
+
+.admin-btn-hide {
+    background: #f4e9e5;
+    color: #a26455;
+    border-color: #ead8d2;
+}
+
+.admin-btn-hide:hover {
+    background: #eddad4;
+    color: #8e5144;
+    transform: translateY(-2px);
+}
+
+/* Nút hiện lại */
+
+.admin-btn-restore {
+    background: #e8efe8;
+    color: #557458;
+    border-color: #d7e3d7;
+}
+
+.admin-btn-restore:hover {
+    background: #dce9dc;
+    color: #426447;
+    transform: translateY(-2px);
+}
+
+.admin-btn-edit:active,
+.admin-btn-hide:active,
+.admin-btn-restore:active {
+    transform: scale(0.96);
+}
+
+.admin-product-category-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.admin-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 220px;
+}
+
+.admin-filter-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.admin-filter-group select {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+.admin-filter-group select:focus {
+    border-color: #333;
+}
+
+@media (max-width: 650px) {
+    .admin-product-category-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-filter-group {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* =========================================
+   10. LOADING AND ERROR
+========================================= */
+
+.admin-error {
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    background: #f8eeeb;
+    border: 1px solid #ecd9d3;
+    border-radius: 7px;
+    color: #a45b4d;
+    font-size: 14px;
+}
+
+.admin-loading {
+    padding: 20px;
+    color: #81796e;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* =========================================
+   11. ADD / EDIT PRODUCT FORM
+========================================= */
+
+/* Lớp phủ phía sau form */
+
+.admin-form-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(24, 23, 21, 0.55);
+    backdrop-filter: blur(3px);
+    animation: adminFadeIn 0.2s ease;
+}
+
+/* Khung form */
+
+.admin-product-form {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    background: #f8f5ed;
+    color: #494438;
+    border: 1px solid #eee6d8;
+    border-radius: 13px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    animation: adminFormAppear 0.25s ease;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(174, 157, 119, 0.35) transparent;
+}
+
+/* Thanh cuộn form */
+
+.admin-product-form::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-product-form::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 20px;
+    margin: 14px 0;
+}
+
+.admin-product-form::-webkit-scrollbar-thumb {
+    background: rgba(174, 157, 119, 0.3);
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+}
+
+.admin-product-form::-webkit-scrollbar-thumb:hover {
+    background: rgba(174, 157, 119, 0.5);
+}
+
+/* Tiêu đề form */
+
+.admin-product-form h2 {
+    width: 100%;
+    margin: 0 0 28px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e6dece;
+    color: #494030;
+    font-family: "Montserrat", sans-serif;
+    font-size: 21px;
+    text-align: center;
+}
+
+/* Nhãn trường nhập liệu */
+
+.admin-product-form label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #2c2a25;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Ô nhập liệu */
+
+.admin-product-form input,
+.admin-product-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #ece5d7;
+    border-radius: 7px;
+    outline: none;
+    background: #fffdf8;
+    color: #3c382e;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+/* Chữ gợi ý */
+
+.admin-product-form input::placeholder,
+.admin-product-form textarea::placeholder {
+    color: #aaa18f;
+}
+
+/* Hiệu ứng khi di chuột */
+
+.admin-product-form input:hover,
+.admin-product-form textarea:hover {
+    border-color: #c8b69d;
+}
+
+/* Hiệu ứng khi chọn ô nhập */
+
+.admin-product-form input:focus,
+.admin-product-form textarea:focus {
+    border-color: #c5b38c;
+    box-shadow: 0 0 0 3px rgba(197, 179, 140, 0.15);
+}
+
+/* Ô mô tả */
+
+.admin-product-form textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+}
+/* Ô nhập liệu và chọn danh mục */
+.admin-product-form input,
+.admin-product-form textarea,
+.admin-product-form select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #ece5d7;
+    border-radius: 7px;
+    outline: none;
+    background: #fffdf8;
+    color: #3c382e;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+/* Hiệu ứng khi di chuột */
+.admin-product-form input:hover,
+.admin-product-form textarea:hover,
+.admin-product-form select:hover {
+    border-color: #c8b69d;
+}
+
+/* Hiệu ứng khi chọn */
+.admin-product-form input:focus,
+.admin-product-form textarea:focus,
+.admin-product-form select:focus {
+    border-color: #c5b38c;
+    box-shadow: 0 0 0 3px rgba(197, 179, 140, 0.15);
+}
+
+/* =========================================
+   12. FORM BUTTONS
+========================================= */
+
+.admin-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #e6dece;
+}
+
+.admin-form-actions button {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* Nút Hủy */
+
+.admin-form-actions .admin-btn-cancel {
+    background: #e9e2d5;
+    color: #665b49;
+    border: 1px solid #d9cfbd;
+}
+
+.admin-form-actions .admin-btn-cancel:hover:not(:disabled) {
+    background: #ded5c5;
+    color: #393730;
+    border-color: #d1c5b2;
+    transform: translateY(-2px);
+}
+
+.admin-form-actions .admin-btn-cancel:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Nút Thêm / Lưu */
+
+.admin-form-actions .admin-btn-save {
+    background: #a58b5c;
+    color: #fffdf8;
+    border: 1px solid #a58b5c;
+    box-shadow: 0 2px 5px rgba(165, 139, 92, 0.12);
+}
+
+.admin-form-actions .admin-btn-save:hover:not(:disabled) {
+    background: #8f774c;
+    border-color: #8f774c;
+    box-shadow: 0 5px 12px rgba(143, 119, 76, 0.2);
+    transform: translateY(-2px);
+}
+
+.admin-form-actions .admin-btn-save:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Trạng thái đang lưu / bị khóa */
+
+.admin-form-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* =========================================
+   13. ANIMATIONS
+========================================= */
+
+@keyframes adminFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes adminFormAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================
+   14. RESPONSIVE - TABLET
+========================================= */
+
+@media (max-width: 1000px) and (min-width: 651px) {
+    .admin-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-content {
+        padding: 28px 24px;
+    }
+}
+
+/* =========================================
+   15. RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+    .admin-page {
+        flex-direction: column;
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .admin-sidebar {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    .admin-content {
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        margin-left: 0;
+        padding: 22px 16px;
+        overflow: visible;
+    }
+
+    .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-product-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-product-filters {
+        flex-wrap: wrap;
+    }
+
+    .admin-product-form {
+        padding: 22px 18px;
+        max-height: 90vh;
+    }
+
+    .admin-form-actions {
+        gap: 12px;
+    }
+
+    .admin-form-actions button {
+        padding: 11px 12px;
+        font-size: 14px;
+    }
+
+    .admin-variant-panel {
+        padding: 20px 15px;
+    }
+
+    .admin-variant-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-variant-toolbar .admin-btn-add {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   16. VARIANT MANAGEMENT
+========================================= */
+
+.admin-btn-variant {
+    padding: 8px 13px;
+    border: 1px solid #e4d5bc;
+    border-radius: 6px;
+    background: #f5eee3;
+    color: #886a43;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.admin-btn-variant:hover:not(:disabled) {
+    background: #eaddc9;
+    transform: translateY(-2px);
+}
+
+.admin-btn-variant:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Khung quản lý biến thể */
+
+.admin-variant-panel {
+    width: 100%;
+    max-width: 1050px;
+    height: 90vh;
+    max-height: 90vh;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 28px;
+
+    background: #f8f5ed;
+    border: 1px solid #eee6d8;
+    border-radius: 13px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    animation: adminFormAppear 0.25s ease;
+}
+
+/* Tiêu đề quản lý biến thể */
+
+.admin-variant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e6dece;
+}
+
+.admin-variant-header h2 {
+    margin: 0 0 10px;
+    color: #494030;
+    font-family: "Montserrat", sans-serif;
+    font-size: 22px;
+}
+
+.admin-variant-header p {
+    margin: 0 0 6px;
+    color: #665b49;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.admin-variant-header small {
+    color: #898174;
+    font-size: 13px;
+}
+
+/* Nút đóng */
+
+.admin-variant-close {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 7px;
+    background: #e9e2d5;
+    color: #665b49;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.admin-variant-close:hover:not(:disabled) {
+    background: #ded5c5;
+}
+
+/* Thanh công cụ biến thể */
+
+.admin-variant-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.admin-variant-toolbar .admin-product-filters {
+    margin: 0;
+}
+
+/* Lớp phủ form biến thể */
+
+.admin-variant-form-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(24, 23, 21, 0.62);
+    backdrop-filter: blur(3px);
+}
+
+/* =========================================
+   17. ACCESSIBILITY AND SMALL SCREEN
+========================================= */
+
+.admin-sidebar::-webkit-scrollbar,
+.admin-variant-panel::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb,
+.admin-variant-panel::-webkit-scrollbar-thumb {
+    background: rgba(189, 152, 104, 0.45);
+    border-radius: 10px;
+}
+
+.admin-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(189, 152, 104, 0.45) transparent;
+}
+
+.admin-variant-panel {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(189, 152, 104, 0.45) transparent;
+}
+
+@media (max-width: 400px) {
+    .admin-sidebar {
+        padding: 22px 14px;
+    }
+
+    .admin-sidebar h2 {
+        font-size: 24px;
+    }
+
+    .admin-header h1 {
+        font-size: 23px;
+    }
+
+    .admin-product-form {
+        padding: 20px 14px;
+    }
+
+    .admin-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .admin-form-actions button {
+        width: 100%;
+    }
+}
+/* Ảnh biến thể */
+.admin-variant-image-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 100px;
+}
+
+.admin-variant-image {
+    width: 65px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.admin-variant-upload {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #222;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-variant-upload:hover {
+    background: #b89555;
+    color: #fff;
+}
+
+/* =========================================
+   18. FIXED ADMIN LAYOUT
+========================================= */
+
+/* Giữ tiêu đề và thanh công cụ biến thể */
+.admin-variant-header,
+.admin-variant-toolbar {
+    flex-shrink: 0;
+}
+
+/* Chỉ cuộn danh sách biến thể */
+.admin-variant-panel .admin-table-wrapper {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+}
+
+/* Giữ cố định tiêu đề tất cả bảng quản lý */
+.admin-table-wrapper thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f1eee8;
+}
+
+/* Giữ tiêu đề bảng khi cuộn */
+.admin-variant-panel .admin-table-wrapper th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Cho phép cuộn nội dung Admin */
+.admin-page {
+    overflow: hidden;
+}
+
+.admin-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    overscroll-behavior-y: contain;
+}
+
+/* Giữ header ở phía trên khi cuộn */
+.admin-header {
+    flex-shrink: 0;
+}
+
+/* Giữ sidebar trong màn hình */
+.admin-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Form thêm/sửa vẫn có thể cuộn nếu nội dung dài */
+.admin-product-form {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+/* =========================================
+   ADMIN HEADER ACCOUNT
+========================================= */
+
+.admin-header-account {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+/* Nút Tài khoản */
+.admin-profile-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 9px 18px;
+
+    border: 1px solid #bd9868;
+    border-radius: 8px;
+
+    background: #292824;
+    color: #f1d8b5;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.admin-profile-button:hover {
+    background: #bd9868;
+    border-color: #bd9868;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.admin-profile-button:active {
+    transform: scale(0.97);
+}
+
+/* Thông tin Admin */
+.admin-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-header-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+
+/* Thông tin khách hàng */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+/* =========================================
+   SO-COOL - ADMIN PROFILE
+========================================= */
+
+.admin-profile-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 0 40px;
+    box-sizing: border-box;
+    color: #292824;
+}
+
+/* Quay lại dạng chữ, không có nền và viền */
+.admin-profile-page .back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #66543d;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.admin-profile-page .back-link:hover {
+    color: #bd9868;
+    text-decoration: underline;
+}
+
+.admin-profile-page .page-heading {
+    margin-bottom: 26px;
+}
+
+.admin-profile-page .page-heading .section-subtitle {
+    color: #a98252;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.admin-profile-page .page-heading h1 {
+    margin: 8px 0;
+    font-family: "Montserrat", sans-serif;
+    font-size: 30px;
+}
+
+.admin-profile-page .page-heading > p:last-child {
+    color: #77766f;
+    line-height: 1.7;
+}
+
+/* Thanh tab căn đều theo chiều ngang */
+.admin-profile-page .account-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 8px;
+    background: #eeeae2;
+    border-radius: 12px;
+}
+
+/* Các mục tab có chiều rộng bằng nhau */
+.admin-profile-page .account-tabs .account-tab {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.admin-profile-page .account-tab {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #6c675e;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-profile-page .account-tab.active {
+    background: #292824;
+    color: #f1d8b5;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.admin-profile-page .account-section {
+    margin-bottom: 25px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #eee9e1;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.035);
+}
+
+.admin-profile-page .account-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.admin-profile-page .account-section-heading h2 {
+    margin: 0 0 8px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 21px;
+}
+
+.admin-profile-page .account-section-heading p {
+    margin: 0;
+    color: #858078;
+    font-size: 13px;
+}
+
+.admin-profile-page .profile-avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 30px;
+    padding: 25px;
+    background: #faf8f4;
+    border: 1px solid #eee9e1;
+    border-radius: 12px;
+}
+
+.admin-profile-page .profile-avatar {
+    width: 105px;
+    height: 105px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #e8dccb;
+    border-radius: 50%;
+    background: #292824;
+    color: #f1d8b5;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.admin-profile-page .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-profile-page .change-avatar-button {
+    padding: 10px 18px;
+    border: 1px solid #bd9868;
+    border-radius: 8px;
+    background: #bd9868;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-profile-page .avatar-note {
+    margin: 0;
+    color: #918b80;
+    font-size: 12px;
+}
+
+/* Các trường thông tin cá nhân hiển thị từng dòng */
+.admin-profile-page .profile-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.admin-profile-page .profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.admin-profile-page .profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-profile-page .profile-field label {
+    color: #494438;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-profile-page .profile-field input,
+.admin-profile-page .profile-field select {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    box-sizing: border-box;
+    border: 1px solid #e5dfd4;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #292824;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.admin-profile-page .profile-field input:focus,
+.admin-profile-page .profile-field select:focus {
+    border-color: #bd9868;
+    box-shadow: 0 0 0 3px rgba(189, 152, 104, 0.13);
+}
+
+.admin-profile-page .profile-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.admin-profile-page .primary-button {
+    padding: 12px 22px;
+    border: 1px solid #292824;
+    border-radius: 8px;
+    background: #292824;
+    color: #f1d8b5;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-profile-page .primary-button:hover:not(:disabled) {
+    background: #bd9868;
+    border-color: #bd9868;
+    color: #fff;
+}
+
+.admin-profile-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-profile-page .profile-success,
+.admin-profile-page .profile-error {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.admin-profile-page .profile-success {
+    background: #edf5ed;
+    color: #46734b;
+}
+
+.admin-profile-page .profile-error {
+    background: #f9eeee;
+    color: #a34e4e;
+}
+
+@media (max-width: 650px) {
+    .admin-profile-page .account-section {
+        padding: 20px 16px;
+    }
+
+    .admin-profile-page .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-profile-page .profile-actions {
+        grid-column: 1;
+    }
+
+    .admin-profile-page .profile-actions button {
+        width: 100%;
+    }
+
+    .admin-profile-page .account-tabs {
+    flex-direction: row;
+    gap: 6px;
+}
+
+.admin-profile-page .account-tabs .account-tab {
+    white-space: normal;
+    font-size: 12px;
+    padding: 12px 5px;
+}
+}
+/* ===============================
+   QUẢN LÝ ĐƠN HÀNG
+================================ */
+
+.admin-order-toolbar {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.admin-order-toolbar input {
+    flex: 1;
+    min-width: 240px;
+    padding: 11px 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.admin-order-toolbar select {
+    min-width: 190px;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+}
+
+.admin-order-count {
+    margin-top: 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+.admin-order-detail {
+    width: 90%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.admin-order-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-order-detail-header button {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.admin-order-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    margin-bottom: 25px;
+}
+
+.admin-order-info p {
+    margin: 5px 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.admin-order-detail h3 {
+    margin: 20px 0 12px;
+}
+
+.admin-order-total {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.admin-order-total p {
+    margin-bottom: 10px;
+}
+
+.admin-order-total h3 {
+    color: #c0392b;
+}
+
+.admin-order-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+    .admin-order-info {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-order-detail {
+        width: 95%;
+        padding: 15px;
+    }
+}
+/* Nút xác nhận thanh toán */
+.btn-confirm-payment {
+    padding: 10px 18px;
+    background: #198754;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-confirm-payment:hover {
+    background: #146c43;
+}
+
+.btn-confirm-payment:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Nút đóng form */
+.admin-btn-cancel {
+    padding: 10px 18px;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.admin-btn-cancel:hover {
+    background: #565e64;
+}
+
+/* =========================================
+   SO-COOL - MOBILE SIDEBAR TOGGLE
+========================================= */
+
+/* Nút mở menu: mặc định ẩn trên máy tính */
+.admin-menu-toggle {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .admin-page {
+        position: relative;
+        display: flex;
+        flex-direction: row !important;
+        width: 100%;
+        height: 100vh !important;
+        min-height: 100vh;
+        overflow: hidden !important;
+    }
+
+    /* Sidebar trượt từ bên trái */
+    .admin-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0;
+        z-index: 1001;
+        width: 270px !important;
+        min-width: 270px !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        padding: 28px 18px;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        background: var(--admin-black);
+    }
+
+    /* Khi mở menu */
+    .admin-sidebar.admin-sidebar-open {
+        transform: translateX(0);
+    }
+
+    /* Lớp nền tối */
+    .admin-sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    /* Nội dung chính */
+    .admin-content {
+        width: 100% !important;
+        min-width: 0;
+        height: 100vh !important;
+        margin-left: 0 !important;
+        padding: 22px 16px;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+    }
+
+    /* Header và nút mở menu */
+    .admin-header {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .admin-menu-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 7px;
+        background: var(--admin-black);
+        color: white;
+        font-size: 23px;
+        cursor: pointer;
+    }
+
+    .admin-menu-toggle:hover {
+        background: var(--admin-gold-hover);
+    }
+}
+/* FORM ĐẶT LẠI MẬT KHẨU */
+.reset-password-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.reset-password-modal {
+    width: 100%;
+    max-width: 450px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.reset-password-modal h2 {
+    margin: 0 0 20px;
+    font-size: 22px;
+    color: #222;
+}
+
+.reset-password-user,
+.reset-password-email {
+    margin: 8px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+.reset-password-field {
+    margin-top: 18px;
+}
+
+.reset-password-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.reset-password-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.reset-password-field input:focus {
+    border-color: #333;
+}
+
+.reset-password-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* KHU VỰC NÚT */
+.reset-password-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.reset-password-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+
+/* NÚT HỦY */
+.reset-password-cancel {
+    background: #eee;
+    color: #333;
+}
+
+.reset-password-cancel:hover {
+    background: #d6d6d6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.reset-password-cancel:active {
+    transform: translateY(0) scale(0.96);
+    box-shadow: none;
+}
+
+/* NÚT XÁC NHẬN */
+.reset-password-submit {
+    background: #222;
+    color: #fff;
+}
+
+.reset-password-submit:hover {
+    background: #444;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+}
+
+.reset-password-submit:active {
+    transform: translateY(0) scale(0.96);
+    box-shadow: none;
+}
+
+/* HIỆU ỨNG KHI ĐANG XỬ LÝ */
+.reset-password-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Form quản lý nhiều biến thể */
+.admin-variant-multi-form {
+    width: min(850px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.admin-variant-multi-form textarea {
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+.admin-variant-multi-form h3 {
+    margin: 20px 0 10px;
+}
+
+.admin-variant-multi-form small {
+    display: block;
+    margin: 6px 0 14px;
+    color: #777;
+    line-height: 1.5;
+}
+
+.admin-variant-multi-form td input[type="number"] {
+    width: 100px;
+    padding: 7px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.admin-variant-color-image {
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #eee;
+    border-radius: 7px;
+}
+
+.admin-variant-size-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0 16px;
+}
+
+.admin-variant-size-option {
+    min-width: 65px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-variant-size-option input {
+    margin: 0;
+    cursor: pointer;
+}
+
+.admin-variant-size-option.selected {
+    border-color: #e53935;
+    background: #fff1f0;
+    color: #d32f2f;
+    font-weight: 600;
+}
+
+.admin-size-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.admin-size-option {
+    min-width: 58px;
+    height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid #dedede;
+    border-radius: 10px;
+    background: #fff;
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-size-option:hover {
+    border-color: #2e7d32;
+    color: #2e7d32;
+    background: #f1f8e9;
+}
+
+.admin-size-option.active {
+    background: #a5eaa9;
+    border-color: #95ef99;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+}
+
+.admin-size-option:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-variant-hint {
+    display: block;
+    margin-top: 6px;
+    color: #888;
+    font-size: 12px;
+}
+
+.admin-size-actions {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.admin-size-actions button {
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Nút chọn tất cả - xanh lá dịu */
+.admin-size-actions button:first-child {
+    background: #e8f5e9;
+    color: #388e3c;
+    border-color: #c8e6c9;
+}
+
+.admin-size-actions button:first-child:hover {
+    background: #dceddc;
+}
+
+/* Nút bỏ chọn - đỏ dịu */
+.admin-size-actions button:last-child {
+    background: #ffebee;
+    color: #d35b63;
+    border-color: #ffcdd2;
+}
+
+.admin-size-actions button:last-child:hover {
+    background: #fbdcde;
+}
+
+.admin-size-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-variant-error {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    background: #fff1f2;
+    color: #c62828;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+
+/* FORM THÊM NHIỀU SẢN PHẨM */
+
+.admin-bulk-product-form {
+    width: min(850px, 95vw);
+    max-width: 850px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.admin-bulk-description {
+    color: #666;
+    margin-bottom: 18px;
+}
+
+.admin-bulk-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.admin-bulk-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-bulk-row {
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.admin-bulk-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.admin-bulk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.admin-bulk-error {
+    white-space: pre-wrap;
+    color: #c62828;
+    background: #fff1f1;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .admin-bulk-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* SẢN PHẨM THU GỌN / MỞ RỘNG */
+
+.admin-bulk-row {
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.admin-bulk-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-bulk-toggle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.admin-bulk-summary {
+    color: #777;
+    font-size: 13px;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-bulk-row-content {
+    padding-top: 12px;
+}
+
+.admin-bulk-row.collapsed {
+    background: #fff;
+}
+
+.admin-bulk-row.expanded {
+    border-color: #d32f2f;
+}
+
+.admin-bulk-row-content label {
+    display: block;
+    margin: 10px 0 6px;
+    font-weight: 500;
+}
+/* Thanh nút chức năng sản phẩm */
+.admin-product-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-btn-excel {
+    padding: 10px 16px;
+    border: 1px solid #198754;
+    border-radius: 6px;
+    background: #fff;
+    color: #198754;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-btn-excel:hover {
+    background: #198754;
+    color: #fff;
+}
+
+.admin-btn-excel:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Form nhập Excel */
+.admin-excel-form {
+    width: min(900px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.admin-excel-form > p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.admin-excel-summary {
+    margin: 16px 0;
+    padding: 12px;
+    background: #f0f8f3;
+    border-radius: 6px;
+}
+
+.admin-excel-preview {
+    max-height: 300px;
+    overflow: auto;
+    margin: 12px 0;
+}
+
+.admin-excel-errors {
+    margin: 12px 0;
+    padding: 12px;
+    color: #b42318;
+    background: #fff1f0;
+    border-radius: 6px;
+}
+
+.admin-excel-errors ul {
+    padding-left: 22px;
+    margin-bottom: 0;
+}
+
+.admin-excel-errors li {
+    margin: 5px 0;
+}
+/* =============================== */
+/* KHUNG IMPORT EXCEL */
+/* =============================== */
+
+.admin-excel-panel {
+    margin: 24px 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.admin-excel-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-excel-panel-header h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: #222;
+}
+
+.admin-excel-panel-header p,
+.admin-excel-step-title p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-excel-badge {
+    padding: 6px 12px;
+    color: #16834a;
+    background: #e8f7ee;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-excel-step {
+    padding: 20px 0;
+    border-top: 1px solid #eee;
+}
+
+.admin-excel-step-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-excel-step-title strong {
+    color: #333;
+    font-size: 15px;
+}
+
+.admin-excel-step-number {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 28px;
+    height: 28px;
+    color: #fff;
+    background: #b4232f;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-excel-step input[type="file"] {
+    display: block;
+    max-width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.admin-excel-selected-file {
+    margin: 10px 0 0;
+    color: #16834a;
+    font-size: 13px;
+}
+
+.admin-excel-summary {
+    margin: 12px 0;
+    padding: 12px;
+    color: #16834a;
+    background: #eaf7ef;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.admin-excel-preview {
+    max-height: 320px;
+    overflow: auto;
+    margin-top: 12px;
+}
+
+.admin-excel-empty {
+    padding: 16px;
+    color: #888;
+    background: #f8f8f8;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.admin-excel-errors {
+    margin-top: 14px;
+    padding: 14px;
+    color: #a61b1b;
+    background: #fff1f1;
+    border: 1px solid #f2caca;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.admin-excel-errors ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.admin-excel-errors li {
+    margin: 5px 0;
+}
+
+.admin-excel-final-step {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-excel-final-step .admin-excel-step-title {
+    margin-bottom: 0;
+}
+
+.admin-excel-panel button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .admin-excel-panel {
+        padding: 16px;
+    }
+
+    .admin-excel-panel-header,
+    .admin-excel-final-step {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-excel-preview {
+        overflow-x: auto;
+    }
+}
+
+
+.admin-excel-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.admin-excel-modal {
+    width: 100%;
+    max-width: 950px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.admin-excel-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 26px;
+    border-bottom: 1px solid #eee;
+}
+
+.admin-excel-modal-header h2 {
+    margin: 0 0 8px;
+    color: #222;
+    font-size: 21px;
+}
+
+.admin-excel-modal-header p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-excel-close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f3f3;
+    color: #555;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.admin-excel-close:hover {
+    background: #ffe8e8;
+    color: #b4232f;
+}
+
+.admin-excel-modal-body {
+    padding: 0 26px;
+    overflow-y: auto;
+}
+
+.admin-excel-modal-body .admin-excel-panel {
+    margin: 0;
+    padding: 12px 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.admin-excel-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 26px;
+    border-top: 1px solid #eee;
+    background: #fff;
+}
+
+.admin-excel-modal button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .admin-excel-overlay {
+        padding: 10px;
+    }
+
+    .admin-excel-modal {
+        max-height: 95vh;
+    }
+
+    .admin-excel-modal-header {
+        padding: 16px;
+    }
+
+    .admin-excel-modal-body {
+        padding: 0 16px;
+    }
+
+    .admin-excel-modal-footer {
+        padding: 12px 16px;
+    }
+
+    .admin-excel-final-step {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+/* =========================================
+   SO-COOL - EXCEL MODAL BUTTONS
+========================================= */
+
+/* Thanh chứa hai nút trên trang sản phẩm */
+.admin-product-toolbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Nút Nhập từ Excel */
+.admin-btn-excel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid #198754;
+    border-radius: 8px;
+    background: #fff;
+    color: #198754;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-btn-excel:hover:not(:disabled) {
+    background: #198754;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(25, 135, 84, 0.18);
+}
+
+.admin-btn-excel:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Nút Thêm sản phẩm */
+.admin-btn-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background: #aa8558;
+    color: white;
+    border: 1px solid #aa8558;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-btn-add:hover:not(:disabled) {
+    background: #927049;
+    border-color: #927049;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(146, 112, 73, 0.18);
+}
+
+.admin-btn-add:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Trạng thái vô hiệu hóa */
+.admin-btn-excel:disabled,
+.admin-btn-add:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Nút Đóng ở chân cửa sổ Excel */
+.admin-excel-modal-footer .admin-btn-cancel {
+    min-width: 100px;
+    padding: 10px 22px;
+    border: 1px solid #d9cfbd;
+    border-radius: 8px;
+    background: #e9e2d5;
+    color: #665b49;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-excel-modal-footer .admin-btn-cancel:hover:not(:disabled) {
+    background: #ded5c5;
+    border-color: #d1c5b2;
+    color: #393730;
+    transform: translateY(-2px);
+}
+
+.admin-excel-modal-footer .admin-btn-cancel:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Nút đóng dấu X */
+.admin-excel-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f3f0e9;
+    color: #665b49;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-excel-close:hover:not(:disabled) {
+    background: #ffe8e8;
+    color: #b4232f;
+    transform: rotate(90deg);
+}
+
+.admin-excel-close:disabled,
+.admin-excel-modal-footer .admin-btn-cancel:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Responsive */
+@media (max-width: 650px) {
+    .admin-product-toolbar-actions {
+        width: 100%;
+    }
+
+    .admin-product-toolbar-actions button {
+        flex: 1;
+    }
+}
+.excel-import-summary {
+    display: flex;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.excel-summary-item {
+    flex: 1;
+    padding: 16px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.excel-summary-item.success {
+    background: #e8f7ee;
+    color: #168044;
+}
+
+.excel-summary-item.error {
+    background: #fff0f0;
+    color: #d93025;
+}
+
+.excel-summary-item strong {
+    font-size: 24px;
+}
+
+.excel-error-list {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #f1b5b5;
+    border-radius: 8px;
+    background: #fffafa;
+}
+
+.excel-error-list h4 {
+    margin: 0 0 12px;
+    color: #c62828;
+}
+
+.excel-error-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f2dddd;
+    color: #b42318;
+    font-size: 14px;
+}
+
+.excel-error-list p {
+    margin: 12px 0 0;
+    color: #666;
+    font-size: 13px;
+}
+/* Nút xác nhận nhập Excel */
+.excel-import-confirm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-width: 180px;
+    padding: 12px 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #31f36b;
+    color: #fff;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Khi di chuột */
+.excel-import-confirm-btn:hover:not(:disabled) {
+    background: #3be857;
+    transform: translateY(-1px);
+}
+
+/* Khi đang nhập hoặc không có dữ liệu hợp lệ */
+.excel-import-confirm-btn:disabled {
+    background: #adb5bd;
+    color: #fff;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Khu vực chứa nút */
+.excel-import-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+
+/* =====================================
+   FIX GIAO DIỆN THỐNG KÊ ADMIN
+===================================== */
+
+/* Khu vực tổng quan */
+.admin-overview {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 28px;
+}
+
+.admin-overview-header {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.admin-overview-header h2 {
+    margin-bottom: 8px;
+}
+
+/* Toàn bộ khu vực thống kê */
+.admin-overview .admin-statistics {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 24px;
+}
+
+/* Bốn thẻ thống kê */
+.admin-overview .admin-statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 20px;
+}
+
+.admin-overview .admin-statistics-grid .admin-stat-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    width: auto;
+    min-width: 0;
+    min-height: 125px;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+.admin-overview .admin-stat-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-overview .admin-stat-card-info span {
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.admin-overview .admin-stat-card-info strong {
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+/* Các khu vực thống kê bên dưới */
+.admin-overview .admin-statistics-orders,
+.admin-overview .admin-statistics-chart,
+.admin-overview .admin-statistics-products {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   RESPONSIVE SIDEBAR ADMIN SO-COOL
+===================================== */
+
+/* Máy tính: ẩn nút menu và lớp phủ */
+.admin-page .admin-menu-toggle {
+    display: none;
+}
+
+.admin-page .admin-sidebar-overlay {
+    display: none;
+}
+
+/* Tablet và điện thoại */
+@media screen and (max-width: 768px) {
+
+    /* Sidebar ẩn mặc định */
+    .admin-page .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        max-width: 85vw;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 1001;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    /* Khi mở sidebar */
+    .admin-page .admin-sidebar.admin-sidebar-open {
+        transform: translateX(0);
+    }
+
+    /* Lớp phủ */
+    .admin-page .admin-sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1000;
+    }
+
+    /* Nội dung chính */
+    .admin-page .admin-content {
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        box-sizing: border-box;
+    }
+
+    /* Nút mở menu */
+    .admin-page .admin-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #e8e8e8;
+        border-radius: 10px;
+        background: #fff;
+        color: #222;
+        font-size: 22px;
+        cursor: pointer;
+    }
+}
+
+
+/* =====================================
+   HEADER ADMIN SO-COOL
+===================================== */
+
+/* Header máy tính */
+.admin-page .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    padding: 20px 28px;
+    box-sizing: border-box;
+}
+
+/* Khu vực tiêu đề */
+.admin-page .admin-header-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-page .admin-header-title {
+    min-width: 0;
+}
+
+.admin-page .admin-header-title h1 {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 700;
+    color: #222;
+}
+
+.admin-page .admin-header-title p {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* =====================================
+   THÔNG TIN TÀI KHOẢN ADMIN
+===================================== */
+
+/* Khung chứa thông tin và nút Tài khoản */
+.admin-page .admin-header-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+
+    /* Bỏ khung bao bên ngoài */
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+.admin-page .admin-profile-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #343a40;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.admin-page .admin-profile-button:hover {
+    background: #343a40;
+    border-color: #343a40;
+    color: #ffffff;
+}
+
+/* Ảnh và thông tin quản trị viên */
+.admin-page .admin-user-info {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-page .admin-header-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Avatar mặc định */
+.admin-page .admin-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4e5e5;
+    color: #b42323;
+    font-weight: 700;
+}
+
+/* Tên và vai trò */
+.admin-page .admin-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.admin-page .admin-user-details strong {
+    color: #222;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-page .admin-user-details span {
+    color: #888;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   NÚT TÀI KHOẢN ADMIN
+===================================== */
+
+.admin-page .admin-profile-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 10px 18px;
+    border: 1px solid #343a40;
+    border-radius: 8px;
+    background: #343a40;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.admin-page .admin-profile-button:hover {
+    background: #212529;
+    border-color: #212529;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.admin-page .admin-profile-button:active {
+    transform: scale(0.97);
+}
+
+
+/* =====================================
+   RESPONSIVE TABLET
+===================================== */
+
+@media screen and (max-width: 1000px) {
+
+    .admin-overview .admin-statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =====================================
+   RESPONSIVE TABLET VÀ ĐIỆN THOẠI
+===================================== */
+
+@media screen and (max-width: 768px) {
+
+    /* Header chuyển thành hai hàng */
+    .admin-page .admin-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        padding: 16px;
+    }
+
+    .admin-page .admin-header-main {
+        width: 100%;
+        gap: 12px;
+    }
+
+    .admin-page .admin-header-title h1 {
+        font-size: 21px;
+    }
+
+    .admin-page .admin-header-title p {
+        font-size: 13px;
+    }
+
+  /* Khu vực tài khoản trên mobile */
+.admin-page .admin-header-account {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    /* Bỏ khung bao bên ngoài */
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+    /* Thông tin bên trái */
+    .admin-page .admin-user-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Nút Tài khoản bên phải */
+    .admin-page .admin-profile-button {
+        flex-shrink: 0;
+    }
+}
+
+
+/* =====================================
+   RESPONSIVE ĐIỆN THOẠI NHỎ
+===================================== */
+
+@media screen and (max-width: 600px) {
+
+    .admin-overview .admin-statistics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 480px) {
+
+    .admin-page .admin-header {
+        padding: 14px;
+        gap: 16px;
+    }
+
+    .admin-page .admin-header-title h1 {
+        font-size: 19px;
+    }
+
+    .admin-page .admin-header-title p {
+        font-size: 12px;
+    }
+
+    .admin-page .admin-header-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .admin-page .admin-user-details strong {
+        font-size: 13px;
+    }
+
+    .admin-page .admin-user-details span {
+        font-size: 11px;
+    }
+
+    .admin-page .admin-profile-button {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+}

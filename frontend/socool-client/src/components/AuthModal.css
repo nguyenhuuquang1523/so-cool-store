@@ -1,0 +1,438 @@
+.auth-overlay {
+    position: fixed !important;
+    inset: 0;
+    z-index: 999999 !important;
+    background: rgba(0, 0, 0, 0.58);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.auth-modal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    padding: 38px;
+    border-radius: 12px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.auth-close {
+    position: absolute;
+    top: 12px;
+    right: 17px;
+    border: none;
+    background: transparent;
+    font-size: 30px;
+    cursor: pointer;
+    color: #555;
+}
+
+.auth-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.auth-heading h2 {
+    font-size: 30px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.auth-heading h2 span {
+    color: #b88b5a;
+}
+
+.auth-heading p {
+    color: #777;
+    font-size: 14px;
+}
+
+.auth-field {
+    margin-bottom: 16px;
+}
+
+.auth-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-field input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14px;
+}
+
+.auth-field input:focus {
+    border-color: #b88b5a;
+}
+
+.auth-submit {
+    width: 100%;
+    height: 47px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #171717;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-submit:hover {
+    background: #b88b5a;
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-error,
+.auth-success {
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.auth-error {
+    color: #d32f2f;
+}
+
+.auth-success {
+    color: #218838;
+}
+
+.auth-switch {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+}
+
+.auth-switch button {
+    border: none;
+    background: transparent;
+    color: #a47745;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+@media (max-width: 480px) {
+    .auth-modal {
+        padding: 30px 22px;
+    }
+}
+
+/* Dấu sao đỏ cho trường bắt buộc */
+.required-star {
+    color: #dc3545;
+    font-weight: 700;
+    margin-left: 3px;
+}
+
+/* Trường nhập liệu bị lỗi */
+.auth-field input.input-error {
+    border: 1px solid #dc3545 !important;
+    background-color: #fffafa;
+}
+
+.auth-field input.input-error:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.1);
+}
+
+/* Thông báo lỗi ngay dưới từng trường */
+.auth-field-error {
+    display: block;
+    margin-top: 6px;
+    color: #dc3545;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Thông báo lỗi chung từ Backend */
+.auth-error {
+    padding: 10px 12px;
+    color: #c62828;
+    background: #fff3f3;
+    border: 1px solid #f1d0d0;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
+/* Thông báo thành công */
+.auth-success {
+    padding: 10px 12px;
+    color: #218838;
+    background: #f0faf2;
+    border: 1px solid #ccebd2;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
+/* Khung chứa ô mật khẩu và nút ẩn hiện */
+.auth-password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.auth-password-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 45px;
+}
+
+/* Nút ẩn hiện mật khẩu */
+.auth-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+}
+
+.auth-password-toggle:hover {
+    color: #d62828;
+}
+
+.auth-password-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-forgot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -8px;
+    margin-bottom: 16px;
+}
+
+.auth-forgot button,
+.auth-back {
+    border: none;
+    background: none;
+    color: #333;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.auth-forgot button:hover,
+.auth-back:hover {
+    color: #c59d5f;
+}
+
+.auth-back {
+    display: block;
+    margin: 14px auto 0;
+}
+
+.auth-support {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #777;
+    text-align: center;
+}
+
+/* OTP 6 ô nhập riêng biệt */
+.otp-input-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 18px 0 12px;
+}
+
+.otp-input-group input {
+    width: 48px;
+    height: 54px;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-input-group input:focus {
+    border-color: #222;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+.otp-description {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+@media (max-width: 400px) {
+    .otp-input-group {
+        gap: 7px;
+    }
+
+    .otp-input-group input {
+        width: 42px;
+        height: 48px;
+        font-size: 21px;
+    }
+}
+.auth-zalo-support {
+    margin-top: 20px;
+    padding: 16px;
+    text-align: center;
+    background: #f7f8fa;
+    border-radius: 10px;
+}
+
+.auth-zalo-support p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: #555;
+}
+
+.auth-zalo-support img {
+    display: block;
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    margin: 0 auto 10px;
+}
+
+.auth-zalo-support a {
+    display: block;
+    color: #0068ff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-zalo-support a:hover {
+    text-decoration: underline;
+}
+
+.auth-zalo-support small {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+    font-size: 12px;
+}
+
+.auth-zalo-wrapper {
+    text-align: center;
+    margin-top: 14px;
+}
+
+.auth-zalo-trigger {
+    border: none;
+    background: transparent;
+    color: #0068ff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-zalo-trigger span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border: 1px solid #0068ff;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.auth-zalo-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.auth-zalo-popup {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 28px 22px 24px;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.auth-zalo-popup h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    color: #222;
+}
+
+.auth-zalo-popup p {
+    margin: 0 0 15px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.auth-zalo-popup img {
+    display: block;
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    margin: 0 auto 14px;
+}
+
+.auth-zalo-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    font-size: 26px;
+    color: #777;
+    cursor: pointer;
+}
+
+.auth-zalo-link {
+    display: inline-block;
+    color: #0068ff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}

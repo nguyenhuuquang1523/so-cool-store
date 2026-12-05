@@ -1,0 +1,1128 @@
+
+/* ========================================
+   TỔNG THỂ
+======================================== */
+
+.admin-statistics {
+    width: 100%;
+    min-width: 0;
+    color: #292929;
+}
+
+/* ========================================
+   TIÊU ĐỀ VÀ BỘ LỌC
+======================================== */
+
+.admin-statistics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.admin-statistics-header h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.admin-statistics-header p {
+    margin: 0 0 8px;
+    color: #777;
+    font-size: 14px;
+}
+
+.admin-statistics-date-range {
+    color: #888;
+    font-size: 13px;
+}
+
+/* Bộ lọc: hai nhóm nằm ngang */
+
+.admin-statistics-filter {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Nhóm chọn kiểu thống kê */
+
+.admin-statistics-mode-control {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 210px;
+}
+
+/* Nhóm chọn ngày */
+
+.admin-statistics-date-control {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 230px;
+}
+
+/* Nhãn bộ lọc */
+
+.admin-statistics-mode-control label,
+.admin-statistics-date-control label {
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Ô chọn kiểu thống kê và ngày */
+
+.admin-statistics-mode-control select,
+.admin-statistics-date-control input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: #fff;
+    color: #333;
+    font-size: 13px;
+    outline: none;
+}
+
+.admin-statistics-mode-control select {
+    cursor: pointer;
+}
+
+.admin-statistics-mode-control select:focus,
+.admin-statistics-date-control input:focus {
+    border-color: #d62828;
+}
+
+/* Khoảng thời gian được chọn */
+
+.admin-statistics-date-control small {
+    display: block;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Bộ chọn khoảng ngày tùy chỉnh */
+
+.admin-statistics-custom-range {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.admin-statistics-custom-range .admin-statistics-date-control {
+    width: 165px;
+}
+
+.admin-statistics-custom-range button {
+    height: 40px;
+    margin-top: 22px;
+    padding: 0 15px;
+    border: none;
+    border-radius: 7px;
+    background: #d62828;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.admin-statistics-custom-range button:hover {
+    background: #b91f1f;
+}
+
+/* ========================================
+   CÁC THẺ TỔNG QUAN
+======================================== */
+
+.admin-statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+.admin-stat-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #fff0f0;
+    font-size: 23px;
+}
+
+.admin-stat-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.admin-stat-card-info span {
+    color: #777;
+    font-size: 13px;
+}
+
+.admin-stat-card-info strong {
+    overflow-wrap: anywhere;
+    color: #292929;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* ========================================
+   CÁC KHU VỰC THỐNG KÊ
+======================================== */
+
+.admin-statistics-section {
+    margin-bottom: 24px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+.admin-statistics-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-statistics-section-heading h3 {
+    margin: 0 0 6px;
+    color: #292929;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.admin-statistics-section-heading p {
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+}
+
+.admin-statistics-empty {
+    margin: 0;
+    padding: 22px 10px;
+    color: #999;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ========================================
+   SO SÁNH VỚI KỲ TRƯỚC
+======================================== */
+
+.admin-comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-comparison-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 17px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+.admin-comparison-card > span {
+    color: #777;
+    font-size: 13px;
+}
+
+.admin-comparison-card > strong {
+    color: #292929;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.admin-comparison-card small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.admin-comparison-card small.positive {
+    color: #16834b;
+}
+
+.admin-comparison-card small.negative {
+    color: #d62828;
+}
+
+.admin-comparison-card small.neutral {
+    color: #888;
+}
+
+/* ========================================
+   TÌNH TRẠNG ĐƠN HÀNG
+======================================== */
+
+.admin-order-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-order-summary > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    border-radius: 9px;
+    background: #fafafa;
+}
+
+.admin-order-summary span {
+    color: #666;
+    font-size: 14px;
+}
+
+.admin-order-summary strong {
+    font-size: 21px;
+}
+
+.admin-order-summary .completed strong {
+    color: #16834b;
+}
+
+.admin-order-summary .pending strong {
+    color: #d58a16;
+}
+
+.admin-order-summary .cancelled strong {
+    color: #d62828;
+}
+
+/* ========================================
+   BIỂU ĐỒ DOANH THU THEO NGÀY
+======================================== */
+
+.admin-daily-chart {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    min-height: 250px;
+    padding: 12px 4px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.admin-daily-chart-column {
+    display: flex;
+    flex: 1 0 65px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 65px;
+    height: 245px;
+}
+
+.admin-daily-chart-value {
+    width: 100%;
+    min-height: 17px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    color: #777;
+    font-size: 10px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-daily-chart-bar-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 145px;
+    border-bottom: 1px solid #ddd;
+    background: repeating-linear-gradient(
+        to top,
+        transparent 0,
+        transparent 35px,
+        #f2f2f2 36px
+    );
+}
+
+.admin-daily-chart-bar {
+    width: 34px;
+    max-height: 100%;
+    min-height: 0;
+    border-radius: 5px 5px 0 0;
+    background: #d62828;
+    transition: height 0.3s ease;
+}
+
+.admin-daily-chart-label {
+    margin-top: 9px;
+    color: #555;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-daily-chart-orders {
+    margin-top: 4px;
+    color: #999;
+    font-size: 11px;
+}
+
+/* ========================================
+   BẢNG DỮ LIỆU
+======================================== */
+
+.admin-statistics-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-statistics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-statistics-table thead {
+    background: #f8f8f8;
+}
+
+.admin-statistics-table th {
+    padding: 13px 14px;
+    color: #555;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.admin-statistics-table td {
+    padding: 14px;
+    color: #666;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.admin-statistics-table tbody tr:hover {
+    background: #fffafa;
+}
+
+.admin-statistics-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-statistics-table .admin-table-primary {
+    color: #292929;
+    font-weight: 600;
+}
+
+.admin-statistics-table td small {
+    display: block;
+    margin-top: 4px;
+    color: #999;
+    font-size: 11px;
+}
+
+/* ========================================
+   TỶ LỆ ĐƠN HỦY
+======================================== */
+
+.admin-cancellation-rate {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #fff0f0;
+    color: #d62828;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ========================================
+   TRẠNG THÁI ĐƠN HÀNG
+======================================== */
+
+.admin-order-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #f2f2f2;
+    color: #666;
+    font-size: 12px;
+}
+
+.admin-order-status.status-completed {
+    background: #e9f8ef;
+    color: #16834b;
+}
+
+.admin-order-status.status-cancelled {
+    background: #fff0f0;
+    color: #d62828;
+}
+
+.admin-order-status.status-pending {
+    background: #fff6e6;
+    color: #bd7810;
+}
+
+/* ========================================
+   LOADING VÀ THÔNG BÁO LỖI
+======================================== */
+
+.admin-statistics-message {
+    padding: 35px 20px;
+    color: #777;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+.admin-statistics-message.error {
+    color: #d62828;
+}
+
+.admin-statistics-message button {
+    margin-top: 10px;
+    padding: 9px 17px;
+    border: none;
+    border-radius: 6px;
+    background: #d62828;
+    color: #fff;
+    cursor: pointer;
+}
+
+.admin-statistics-message button:hover {
+    background: #b91f1f;
+}
+
+/* ========================================
+   RESPONSIVE: MÀN HÌNH VỪA
+======================================== */
+
+@media (max-width: 1100px) {
+    .admin-statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-comparison-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-statistics-filter {
+        gap: 10px;
+    }
+
+    .admin-statistics-mode-control {
+        width: 180px;
+    }
+
+    .admin-statistics-date-control {
+        width: 200px;
+    }
+}
+
+/* ========================================
+   RESPONSIVE: TABLET VÀ ĐIỆN THOẠI
+======================================== */
+
+@media (max-width: 768px) {
+    .admin-statistics-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-statistics-filter {
+        flex-direction: column;
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .admin-statistics-mode-control,
+    .admin-statistics-date-control {
+        width: 100%;
+    }
+
+    .admin-statistics-custom-range {
+        flex-wrap: wrap;
+    }
+
+    .admin-statistics-custom-range .admin-statistics-date-control {
+        flex: 1 1 140px;
+        width: auto;
+    }
+
+    .admin-statistics-custom-range button {
+        margin-top: 22px;
+    }
+
+    .admin-statistics-section {
+        padding: 16px;
+    }
+
+    .admin-statistics-grid {
+        gap: 10px;
+    }
+
+    .admin-stat-card {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .admin-stat-card-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+    }
+
+    .admin-stat-card-info strong {
+        font-size: 16px;
+    }
+
+    .admin-order-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-order-summary > div {
+        padding: 14px;
+    }
+}
+
+/* ========================================
+   RESPONSIVE: ĐIỆN THOẠI NHỎ
+======================================== */
+
+@media (max-width: 480px) {
+    .admin-statistics-grid,
+    .admin-comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-statistics-header h2 {
+        font-size: 20px;
+    }
+
+    .admin-statistics-section {
+        padding: 13px;
+    }
+
+    .admin-statistics-section-heading h3 {
+        font-size: 15px;
+    }
+
+    .admin-statistics-custom-range {
+        flex-direction: column;
+    }
+
+    .admin-statistics-custom-range .admin-statistics-date-control {
+        width: 100%;
+    }
+
+    .admin-statistics-custom-range button {
+        width: 100%;
+        margin-top: 0;
+    }
+}
+
+/* ========================================
+   THẺ THỐNG KÊ CÓ THỂ NHẤN
+======================================== */
+
+.admin-stat-card-clickable {
+    width: 100%;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.admin-stat-card-clickable:hover {
+    transform: translateY(-4px);
+    border-color: #f0b5b5;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.admin-stat-card-clickable:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.admin-stat-card-clickable:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+.admin-stat-card-info small {
+    display: block;
+    margin-top: 3px;
+    color: #999;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* ========================================
+   MODAL CHI TIẾT THỐNG KÊ
+======================================== */
+
+.admin-statistics-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+}
+
+.admin-statistics-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 1000px;
+    max-height: 85vh;
+
+    overflow: hidden;
+
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+    animation: statisticsModalShow 0.2s ease;
+}
+
+@keyframes statisticsModalShow {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Tiêu đề Modal */
+
+.admin-statistics-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 22px 24px;
+
+    border-bottom: 1px solid #eaeaea;
+}
+
+.admin-statistics-modal-header h3 {
+    margin: 0;
+
+    color: #292929;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.admin-statistics-modal-header p {
+    margin: 6px 0 0;
+
+    color: #888;
+    font-size: 13px;
+}
+
+/* Nút đóng góc phải */
+
+.admin-statistics-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #f2f2f2;
+    color: #555;
+
+    font-size: 26px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-statistics-modal-close:hover {
+    background: #e5e5e5;
+}
+
+/* Nội dung Modal */
+
+.admin-statistics-modal-body {
+    flex: 1;
+    min-height: 0;
+
+    padding: 22px 24px;
+
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+/* Tổng doanh thu trong Modal */
+
+.admin-statistics-modal-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 20px;
+    padding: 18px;
+
+    border: 1px solid #dcfce7;
+    border-radius: 10px;
+
+    background: #f0fdf4;
+}
+
+.admin-statistics-modal-total span {
+    color: #475569;
+    font-size: 14px;
+}
+
+.admin-statistics-modal-total strong {
+    color: #15803d;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Chân Modal */
+
+.admin-statistics-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+
+    padding: 16px 24px;
+
+    border-top: 1px solid #eaeaea;
+    background: #fff;
+}
+
+.admin-statistics-modal-footer button {
+    padding: 10px 24px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #d62828;
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-statistics-modal-footer button:hover {
+    background: #b91f1f;
+}
+
+/* ========================================
+   RESPONSIVE MODAL
+======================================== */
+
+@media (max-width: 768px) {
+    .admin-statistics-modal-overlay {
+        padding: 10px;
+    }
+
+    .admin-statistics-modal {
+        max-height: 90vh;
+        border-radius: 10px;
+    }
+
+    .admin-statistics-modal-header {
+        padding: 16px;
+    }
+
+    .admin-statistics-modal-header h3 {
+        font-size: 17px;
+    }
+
+    .admin-statistics-modal-body {
+        padding: 16px;
+    }
+
+    .admin-statistics-modal-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-statistics-modal-total strong {
+        font-size: 19px;
+    }
+
+    .admin-statistics-modal-footer {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-statistics-modal-overlay {
+        padding: 8px;
+    }
+
+    .admin-statistics-modal-header h3 {
+        font-size: 16px;
+    }
+
+    .admin-statistics-modal-body {
+        padding: 12px;
+    }
+
+    .admin-statistics-modal-total {
+        padding: 14px;
+    }
+
+    .admin-statistics-modal-footer button {
+        width: 100%;
+    }
+}
+
+/* Chú thích giải thích số liệu thống kê */
+.stats-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 8px 0 16px;
+    padding: 10px 13px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.stats-info-note-icon {
+    flex-shrink: 0;
+    color: #64748b;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.stats-card-description {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+@media (max-width: 768px) {
+    .stats-info-note {
+        font-size: 11px;
+        padding: 9px 10px;
+    }
+
+    .stats-card-description {
+        font-size: 10px;
+    }
+}
+
+/* =====================================
+   ĐƠN HOÀN THÀNH CHƯA ĐƯỢC TÍNH DOANH THU
+===================================== */
+
+.admin-excluded-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-excluded-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.admin-excluded-summary-card span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.admin-excluded-summary-card strong {
+    color: #b45309;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.admin-excluded-summary-card small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.admin-excluded-reason {
+    display: inline-block;
+    max-width: 280px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .admin-excluded-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-excluded-summary-card strong {
+        font-size: 20px;
+    }
+}
+
+
+/* ========================================
+   SO SÁNH VỚI KỲ TRƯỚC
+======================================== */
+
+.admin-comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-comparison-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+/* Tên chỉ số */
+.admin-comparison-card > span {
+    color: #777;
+    font-size: 12px;
+}
+
+/* Giá trị kỳ hiện tại */
+.admin-comparison-card .admin-comparison-main-value {
+    color: #292929;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Các dòng so sánh */
+.admin-comparison-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #eee;
+}
+
+.admin-comparison-detail > span {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.admin-comparison-detail > strong {
+    color: #555;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Tăng / giảm */
+.admin-comparison-detail > strong.positive {
+    color: #16834b !important;
+}
+
+.admin-comparison-detail > strong.negative {
+    color: #d62828 !important;
+}
+
+.admin-comparison-detail > strong.neutral {
+    color: #888 !important;
+}
+
+/* Thông tin mô tả */
+.admin-comparison-card > small {
+    color: #777;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .admin-comparison-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-comparison-grid {
+        grid-template-columns: 1fr;
+    }
+}

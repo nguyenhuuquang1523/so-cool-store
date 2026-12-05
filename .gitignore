@@ -1,0 +1,21 @@
+# Frontend (Node / Vite)
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Backend (.NET / C# hoặc tương đương)
+**/bin/
+**/obj/
+**/appsettings.Development.json
+*.user
+*.suo
+*.log
+
+# Hệ thống & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
