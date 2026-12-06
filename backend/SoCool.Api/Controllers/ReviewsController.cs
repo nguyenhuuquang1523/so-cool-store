@@ -49,28 +49,19 @@ public async Task<IActionResult> GetProductReviews(int productId)
             r.Rating,
             r.Comment,
             r.CreatedAt,
+            r.VariantId,
 
             CustomerName = r.User.FullName,
             CustomerAvatar = r.User.Avatar,
 
-            // Lấy màu và size từ chi tiết đơn hàng
-            PurchasedColor = _context.Order_details
-                .Where(od =>
-                    od.OrderId == r.OrderId &&
-                    od.ProductId == r.ProductId)
-                .Select(od => od.Variant != null
-                    ? od.Variant.Color
-                    : null)
-                .FirstOrDefault(),
+            // Lấy màu và size chính xác của biến thể được đánh giá
+PurchasedColor = r.Variant != null
+    ? r.Variant.Color
+    : null,
 
-            PurchasedSize = _context.Order_details
-                .Where(od =>
-                    od.OrderId == r.OrderId &&
-                    od.ProductId == r.ProductId)
-                .Select(od => od.Variant != null
-                    ? od.Variant.Size
-                    : null)
-                .FirstOrDefault(),
+PurchasedSize = r.Variant != null
+    ? r.Variant.Size
+    : null,
 
             IsMine = currentUserId.HasValue &&
                      r.UserId == currentUserId.Value
@@ -91,127 +82,148 @@ public async Task<IActionResult> GetProductReviews(int productId)
 }
 
 
-    // TẠO ĐÁNH GIÁ
-    [HttpPost]
-    [Authorize]
-    public async Task<IActionResult> CreateReview(
-        CreateReviewRequest request)
+    // TẠO ĐÁNH GIÁ THEO BIẾN THỂ
+[HttpPost]
+[Authorize]
+public async Task<IActionResult> CreateReview(
+    CreateReviewRequest request)
+{
+    var userIdClaim = User.FindFirst(
+        ClaimTypes.NameIdentifier
+    )?.Value;
+
+    if (!int.TryParse(userIdClaim, out int userId))
     {
-        var userIdClaim = User.FindFirst(
-            ClaimTypes.NameIdentifier
-        )?.Value;
-
-        if (!int.TryParse(userIdClaim, out int userId))
+        return Unauthorized(new
         {
-            return Unauthorized(new
-            {
-                message = "Không xác định được tài khoản."
-            });
-        }
-
-        if (request.ProductId <= 0 || request.OrderId <= 0)
-        {
-            return BadRequest(new
-            {
-                message = "Thông tin sản phẩm hoặc đơn hàng không hợp lệ."
-            });
-        }
-
-        if (request.Rating < 1 || request.Rating > 5)
-        {
-            return BadRequest(new
-            {
-                message = "Số sao đánh giá phải từ 1 đến 5."
-            });
-        }
-
-        if (request.Comment?.Length > 1000)
-        {
-            return BadRequest(new
-            {
-                message = "Nội dung đánh giá không được vượt quá 1000 ký tự."
-            });
-        }
-
-        // Kiểm tra đơn hàng thuộc về người đang đăng nhập
-        var order = await _context.Orders
-            .FirstOrDefaultAsync(o =>
-                o.OrderId == request.OrderId &&
-                o.UserId == userId
-            );
-
-        if (order == null)
-        {
-            return NotFound(new
-            {
-                message = "Không tìm thấy đơn hàng."
-            });
-        }
-
-        // Chỉ cho phép đánh giá khi đơn hàng hoàn thành
-        if (order.Status != "Completed")
-        {
-            return BadRequest(new
-            {
-                message = "Bạn chỉ có thể đánh giá khi đơn hàng đã hoàn thành."
-            });
-        }
-
-        // Kiểm tra sản phẩm có nằm trong đơn hàng không
-        var productPurchased = await _context.Order_details
-            .AnyAsync(d =>
-                d.OrderId == request.OrderId &&
-                d.ProductId == request.ProductId
-            );
-
-        if (!productPurchased)
-        {
-            return BadRequest(new
-            {
-                message = "Sản phẩm không thuộc đơn hàng này."
-            });
-        }
-
-        // Kiểm tra đã đánh giá sản phẩm trong đơn hàng chưa
-        var alreadyReviewed = await _context.Reviews
-            .AnyAsync(r =>
-                r.UserId == userId &&
-                r.ProductId == request.ProductId &&
-                r.OrderId == request.OrderId
-            );
-
-        if (alreadyReviewed)
-        {
-            return Conflict(new
-            {
-                message = "Bạn đã đánh giá sản phẩm này trong đơn hàng."
-            });
-        }
-
-        var review = new Review
-        {
-            UserId = userId,
-            ProductId = request.ProductId,
-            OrderId = request.OrderId,
-            Rating = request.Rating,
-            Comment = request.Comment?.Trim(),
-            CreatedAt = DateTime.Now
-        };
-
-        _context.Reviews.Add(review);
-        await _context.SaveChangesAsync();
-
-        return Ok(new
-        {
-            message = "Đánh giá sản phẩm thành công.",
-            reviewId = review.ReviewId,
-            productId = review.ProductId,
-            orderId = review.OrderId,
-            rating = review.Rating,
-            comment = review.Comment,
-            createdAt = review.CreatedAt
+            message = "Không xác định được tài khoản."
         });
     }
+
+    if (request.ProductId <= 0 ||
+        request.VariantId <= 0 ||
+        request.OrderId <= 0)
+    {
+        return BadRequest(new
+        {
+            message = "Thông tin sản phẩm, biến thể hoặc đơn hàng không hợp lệ."
+        });
+    }
+
+    if (request.Rating < 1 || request.Rating > 5)
+    {
+        return BadRequest(new
+        {
+            message = "Số sao đánh giá phải từ 1 đến 5."
+        });
+    }
+
+    if (request.Comment?.Length > 1000)
+    {
+        return BadRequest(new
+        {
+            message = "Nội dung đánh giá không được vượt quá 1000 ký tự."
+        });
+    }
+
+    // Kiểm tra đơn hàng thuộc về người đang đăng nhập
+    var order = await _context.Orders
+        .FirstOrDefaultAsync(o =>
+            o.OrderId == request.OrderId &&
+            o.UserId == userId
+        );
+
+    if (order == null)
+    {
+        return NotFound(new
+        {
+            message = "Không tìm thấy đơn hàng."
+        });
+    }
+
+    // Chỉ cho phép đánh giá khi đơn hàng hoàn thành
+    if (order.Status != "Completed")
+    {
+        return BadRequest(new
+        {
+            message = "Bạn chỉ có thể đánh giá khi đơn hàng đã hoàn thành."
+        });
+    }
+
+    // Kiểm tra biến thể có thuộc sản phẩm không
+    var variantExists = await _context.Variants
+        .AnyAsync(v =>
+            v.VariantId == request.VariantId &&
+            v.ProductId == request.ProductId
+        );
+
+    if (!variantExists)
+    {
+        return BadRequest(new
+        {
+            message = "Biến thể không thuộc sản phẩm này."
+        });
+    }
+
+    // Kiểm tra khách hàng đã mua đúng biến thể trong đơn hàng chưa
+    var variantPurchased = await _context.Order_details
+        .AnyAsync(d =>
+            d.OrderId == request.OrderId &&
+            d.ProductId == request.ProductId &&
+            d.VariantId == request.VariantId
+        );
+
+    if (!variantPurchased)
+    {
+        return BadRequest(new
+        {
+            message = "Bạn chưa mua biến thể này trong đơn hàng."
+        });
+    }
+
+    // Mỗi biến thể trong một đơn hàng chỉ được đánh giá một lần
+    var alreadyReviewed = await _context.Reviews
+        .AnyAsync(r =>
+            r.UserId == userId &&
+            r.OrderId == request.OrderId &&
+            r.VariantId == request.VariantId
+        );
+
+    if (alreadyReviewed)
+    {
+        return Conflict(new
+        {
+            message = "Bạn đã đánh giá biến thể này trong đơn hàng."
+        });
+    }
+
+    var review = new Review
+    {
+        UserId = userId,
+        ProductId = request.ProductId,
+        VariantId = request.VariantId,
+        OrderId = request.OrderId,
+        Rating = request.Rating,
+        Comment = request.Comment?.Trim(),
+        CreatedAt = DateTime.Now
+    };
+
+    _context.Reviews.Add(review);
+
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        message = "Đánh giá biến thể sản phẩm thành công.",
+        reviewId = review.ReviewId,
+        productId = review.ProductId,
+        variantId = review.VariantId,
+        orderId = review.OrderId,
+        rating = review.Rating,
+        comment = review.Comment,
+        createdAt = review.CreatedAt
+    });
+}
 
     // SỬA ĐÁNH GIÁ CỦA CHÍNH MÌNH
     [HttpPut("{id:int}")]

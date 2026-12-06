@@ -739,6 +739,20 @@ const handleExcelFileChange = async (event) => {
 
     if (!file) return;
 
+    // Kiểm tra định dạng file trước khi đọc
+    const extension = file.name
+        .substring(file.name.lastIndexOf("."))
+        .toLowerCase();
+
+    if (extension !== ".xlsx") {
+        setExcelErrors([
+            "File không đúng định dạng. Vui lòng chọn file Excel (.xlsx)."
+        ]);
+        setExcelRows([]);
+        event.target.value = "";
+        return;
+    }
+
     setExcelLoading(true);
     setExcelRows([]);
     setExcelErrors([]);
@@ -764,6 +778,8 @@ const handleExcelFileChange = async (event) => {
             "StockQuantity",
             "VariantImageUrl"
         ];
+
+        // Giữ nguyên phần xử lý kiểm tra tiêu đề và dữ liệu phía dưới
 
         // Kiểm tra tiêu đề cột
         const headers = expectedHeaders.map((_, index) =>
@@ -1130,10 +1146,17 @@ const handleExcelFileChange = async (event) => {
             ]);
         }
 
-    } catch (err) {
+        } catch (error) {
+        console.error("Lỗi đọc file Excel:", error);
+
+        setExcelRows([]);
         setExcelErrors([
-            err.message || "Không thể đọc file Excel."
+            error.message?.includes("central directory")
+                ? "File không hợp lệ hoặc bị hỏng. Vui lòng chọn file Excel (.xlsx) hợp lệ."
+                : error.message || "Không thể đọc file Excel. Vui lòng thử lại."
         ]);
+
+        event.target.value = "";
     } finally {
         setExcelLoading(false);
     }

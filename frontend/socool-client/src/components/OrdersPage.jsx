@@ -116,12 +116,16 @@ function getProductId(item) {
     return Number(item?.productId ?? item?.ProductId ?? 0);
 }
 
+function getVariantId(item) {
+    return Number(item?.variantId ?? item?.VariantId ?? 0);
+}
+
 function getOrderDetails(order) {
     return order?.details ?? order?.Details ?? [];
 }
 
-function getReviewKey(orderId, productId) {
-    return `${orderId}-${productId}`;
+function getReviewKey(orderId, variantId) {
+    return `${orderId}-${variantId}`;
 }
 
 function getReviewRating(review) {
@@ -267,39 +271,60 @@ useEffect(() => {
                 const details = getOrderDetails(detail);
 
                 const productIds = [
-                    ...new Set(
-                        details
-                            .map(item => getProductId(item))
-                            .filter(id => id > 0)
-                    )
-                ];
+    ...new Set(
+        details
+            .map(item => getProductId(item))
+            .filter(id => id > 0)
+    )
+];
 
-                if (productIds.length === 0) continue;
+if (productIds.length === 0) continue;
 
-                const results = await Promise.all(
-                    productIds.map(productId =>
-                        getProductReviews(productId)
-                    )
-                );
+const results = await Promise.all(
+    productIds.map(productId =>
+        getProductReviews(productId)
+    )
+);
 
-                let hasReview = false;
-                const reviewsMap = {};
+let hasReview = false;
+const reviewsMap = {};
 
-                results.forEach((result, index) => {
-                    const productId = productIds[index];
-                    const reviews = result?.reviews ?? result?.Reviews ?? [];
+results.forEach((result, index) => {
+    const productId = productIds[index];
 
-                    const myReview = reviews.find(review =>
-                        (review.isMine ?? review.IsMine) === true &&
-                        Number(review.orderId ?? review.OrderId) === Number(orderId) &&
-                        Number(review.productId ?? review.ProductId) === productId
-                    );
+    const reviews =
+        result?.reviews ?? result?.Reviews ?? [];
 
-                    if (myReview) {
-                        hasReview = true;
-                        reviewsMap[getReviewKey(orderId, productId)] = myReview;
-                    }
-                });
+    reviews.forEach(review => {
+        const isMine =
+            (review.isMine ?? review.IsMine) === true;
+
+        const reviewOrderId = Number(
+            review.orderId ?? review.OrderId
+        );
+
+        const reviewProductId = Number(
+            review.productId ?? review.ProductId
+        );
+
+        const variantId = Number(
+            review.variantId ?? review.VariantId ?? 0
+        );
+
+        if (
+            isMine &&
+            reviewOrderId === Number(orderId) &&
+            reviewProductId === productId &&
+            variantId > 0
+        ) {
+            hasReview = true;
+
+            reviewsMap[
+                getReviewKey(orderId, variantId)
+            ] = review;
+        }
+    });
+});
 
                 if (isMounted) {
                     setReviewedOrders(current => ({
@@ -470,75 +495,110 @@ useEffect(() => {
                 throw new Error("Đơn hàng không có sản phẩm để đánh giá.");
             }
 
-            const productIds = [
-                ...new Set(
-                    details
-                        .map(item => getProductId(item))
-                        .filter(id => id > 0)
-                )
-            ];
+// Lấy danh sách biến thể trong đơn hàng
+const variantItems = [
+    ...new Map(
+        details
+            .filter(item =>
+                getProductId(item) > 0 &&
+                getVariantId(item) > 0
+            )
+            .map(item => [
+                getVariantId(item),
+                item
+            ])
+    ).values()
+];
 
-            if (productIds.length === 0) {
-                throw new Error("Không tìm thấy sản phẩm trong đơn hàng.");
-            }
+if (variantItems.length === 0) {
+    throw new Error(
+        "Không tìm thấy thông tin biến thể trong đơn hàng."
+    );
+}
 
-            // Lấy đánh giá của từng sản phẩm
-            const reviewResults = await Promise.all(
-                productIds.map(productId =>
-                    getProductReviews(productId)
-                )
-            );
+// Lấy danh sách sản phẩm cần truy vấn đánh giá
+const productIds = [
+    ...new Set(
+        variantItems.map(item => getProductId(item))
+    )
+];
 
-            const reviewsMap = {};
+const reviewResults = await Promise.all(
+    productIds.map(productId =>
+        getProductReviews(productId)
+    )
+);
 
-            reviewResults.forEach((result, index) => {
-                const productId = productIds[index];
-                const reviews = result?.reviews ?? result?.Reviews ?? [];
+const reviewsMap = {};
 
-                const myReview = reviews.find(review =>
-                    (review.isMine ?? review.IsMine) === true &&
-                    Number(review.orderId ?? review.OrderId) === Number(orderId) &&
-                    Number(review.productId ?? review.ProductId) === productId
-                );
+reviewResults.forEach(result => {
+    const reviews =
+        result?.reviews ?? result?.Reviews ?? [];
 
-                if (myReview) {
-                    reviewsMap[getReviewKey(orderId, productId)] = myReview;
-                }
-            });
+    reviews.forEach(review => {
+        const isMine =
+            (review.isMine ?? review.IsMine) === true;
 
-            setReviewedProducts(current => ({
-                ...current,
-                ...reviewsMap
-            }));
+        const reviewOrderId = Number(
+            review.orderId ?? review.OrderId
+        );
 
-            setReviewedOrders(current => ({
-                ...current,
-                [orderId]: Object.keys(reviewsMap).length > 0
-            }));
+        const variantId = Number(
+            review.variantId ?? review.VariantId ?? 0
+        );
 
-            // Chọn sản phẩm chưa đánh giá trước
-            const firstUnreviewedProduct = productIds.find(
-                productId => !reviewsMap[getReviewKey(orderId, productId)]
-            );
+        if (
+            isMine &&
+            reviewOrderId === Number(orderId) &&
+            variantId > 0
+        ) {
+            reviewsMap[
+                getReviewKey(orderId, variantId)
+            ] = review;
+        }
+    });
+});
 
-            const selectedProductId =
-                firstUnreviewedProduct ?? productIds[0];
+setReviewedProducts(current => ({
+    ...current,
+    ...reviewsMap
+}));
 
-            const existingReview =
-                reviewsMap[getReviewKey(orderId, selectedProductId)];
+setReviewedOrders(current => ({
+    ...current,
+    [orderId]: Object.keys(reviewsMap).length > 0
+}));
 
-            setReviewOrder(data);
-            setReviewProductId(String(selectedProductId));
+// Chọn biến thể chưa đánh giá trước
+const firstUnreviewedVariant = variantItems.find(
+    item =>
+        !reviewsMap[
+            getReviewKey(orderId, getVariantId(item))
+        ]
+);
 
-            setReviewRating(
-                existingReview ? getReviewRating(existingReview) : 5
-            );
+const selectedItem =
+    firstUnreviewedVariant ?? variantItems[0];
 
-            setReviewComment(
-                existingReview ? getReviewComment(existingReview) : ""
-            );
+const selectedVariantId = getVariantId(selectedItem);
 
-            setReviewError("");
+const existingReview =
+    reviewsMap[
+        getReviewKey(orderId, selectedVariantId)
+    ];
+
+setReviewOrder(data);
+setReviewProductId(String(selectedVariantId));
+
+setReviewRating(
+    existingReview ? getReviewRating(existingReview) : 5
+);
+
+setReviewComment(
+    existingReview ? getReviewComment(existingReview) : ""
+);
+
+setReviewError("");
         } catch (err) {
             console.error("Lỗi mở đánh giá:", err);
             alert(err.message || "Không thể mở form đánh giá.");
@@ -547,26 +607,28 @@ useEffect(() => {
         }
     }
 
-    // Chọn sản phẩm trong modal
-    function handleSelectReviewProduct(productId) {
-        setReviewProductId(String(productId));
+    function handleSelectReviewProduct(variantId) {
+    setReviewProductId(String(variantId));
 
-        if (!reviewOrder) return;
+    if (!reviewOrder) return;
 
-        const orderId = getOrderId(reviewOrder);
-        const review =
-            reviewedProducts[getReviewKey(orderId, productId)];
+    const orderId = getOrderId(reviewOrder);
 
-        if (review) {
-            setReviewRating(getReviewRating(review));
-            setReviewComment(getReviewComment(review));
-        } else {
-            setReviewRating(5);
-            setReviewComment("");
-        }
+    const review =
+        reviewedProducts[
+            getReviewKey(orderId, variantId)
+        ];
 
-        setReviewError("");
+    if (review) {
+        setReviewRating(getReviewRating(review));
+        setReviewComment(getReviewComment(review));
+    } else {
+        setReviewRating(5);
+        setReviewComment("");
     }
+
+    setReviewError("");
+}
 
     // Đóng modal đánh giá
     function handleCloseReview() {
@@ -591,24 +653,37 @@ useEffect(() => {
         }
 
         const orderId = getOrderId(reviewOrder);
-        const productId = Number(reviewProductId);
-        const reviewKey = getReviewKey(orderId, productId);
+const variantId = Number(reviewProductId);
+
+const selectedItem = getOrderDetails(reviewOrder).find(
+    item => getVariantId(item) === variantId
+);
+
+if (!selectedItem) {
+    setReviewError("Không tìm thấy biến thể cần đánh giá.");
+    return;
+}
+
+const productId = getProductId(selectedItem);
+
+const reviewKey = getReviewKey(orderId, variantId);
 
         if (reviewedProducts[reviewKey]) {
-            setReviewError("Bạn đã đánh giá sản phẩm này rồi.");
-            return;
-        }
+    setReviewError("Bạn đã đánh giá biến thể này rồi.");
+    return;
+}
 
         try {
             setReviewSubmitting(true);
             setReviewError("");
 
             const response = await createReview({
-                productId,
-                orderId: Number(orderId),
-                rating: Number(reviewRating),
-                comment: reviewComment.trim()
-            });
+    productId,
+    variantId,
+    orderId: Number(orderId),
+    rating: Number(reviewRating),
+    comment: reviewComment.trim()
+});
 
             // Ưu tiên dùng dữ liệu trả về từ API tạo đánh giá
             let newReview =
@@ -623,6 +698,7 @@ useEffect(() => {
             ) {
                 newReview = {
                     productId,
+                    variantId,
                     orderId: Number(orderId),
                     rating: Number(reviewRating),
                     comment: reviewComment.trim(),
@@ -632,6 +708,7 @@ useEffect(() => {
                 newReview = {
                     ...newReview,
                     productId,
+                    variantId,
                     orderId: Number(orderId),
                     rating: Number(newReview.rating ?? newReview.Rating ?? reviewRating),
                     comment: newReview.comment ?? newReview.Comment ?? reviewComment.trim(),
@@ -654,23 +731,43 @@ useEffect(() => {
             // Chuyển sang sản phẩm chưa đánh giá tiếp theo
             const details = getOrderDetails(reviewOrder);
 
-            const nextProduct = details.find(item => {
-                const id = getProductId(item);
+const uniqueVariants = [
+    ...new Map(
+        details
+            .filter(item =>
+                getVariantId(item) > 0 &&
+                getProductId(item) > 0
+            )
+            .map(item => [
+                getVariantId(item),
+                item
+            ])
+    ).values()
+];
 
-                return (
-                    id > 0 &&
-                    !reviewedProducts[getReviewKey(orderId, id)] &&
-                    id !== productId
-                );
-            });
+const updatedReviews = {
+    ...reviewedProducts,
+    [reviewKey]: newReview
+};
 
-            if (nextProduct) {
-                handleSelectReviewProduct(String(getProductId(nextProduct)));
-            } else {
-                setReviewProductId(String(productId));
-                setReviewRating(Number(reviewRating));
-                setReviewComment(reviewComment.trim());
-            }
+const nextVariant = uniqueVariants.find(item => {
+    const id = getVariantId(item);
+
+    return (
+        id !== variantId &&
+        !updatedReviews[getReviewKey(orderId, id)]
+    );
+});
+
+if (nextVariant) {
+    handleSelectReviewProduct(
+        String(getVariantId(nextVariant))
+    );
+} else {
+    setReviewProductId(String(variantId));
+    setReviewRating(Number(reviewRating));
+    setReviewComment(reviewComment.trim());
+}
         } catch (err) {
             setReviewError(
                 err.message || "Không thể gửi đánh giá. Vui lòng thử lại."
@@ -681,8 +778,11 @@ useEffect(() => {
     }
 
     const currentReviewKey = reviewOrder
-        ? getReviewKey(getOrderId(reviewOrder), reviewProductId)
-        : "";
+    ? getReviewKey(
+        getOrderId(reviewOrder),
+        Number(reviewProductId)
+    )
+    : "";
 
     const currentReview = currentReviewKey
         ? reviewedProducts[currentReviewKey]
@@ -1066,54 +1166,70 @@ useEffect(() => {
                             <strong>{getOrderCode(reviewOrder)}</strong>
                         </p>
 
-                        <div className="order-review-field">
-                            <label htmlFor="review-product">
-                                Sản phẩm cần đánh giá
-                            </label>
+<div className="order-review-field">
+    <label htmlFor="review-product">
+        Biến thể cần đánh giá
+    </label>
 
-                            <select
-                                id="review-product"
-                                value={reviewProductId}
-                                onChange={event =>
-                                    handleSelectReviewProduct(event.target.value)
-                                }
-                                required
-                            >
-                                {getOrderDetails(reviewOrder)
-                                    .filter(item => getProductId(item) > 0)
-                                    .map((item, index) => {
-                                        const productId = getProductId(item);
-                                        const orderId = getOrderId(reviewOrder);
-                                        const isReviewed = !!reviewedProducts[
-                                            getReviewKey(orderId, productId)
-                                        ];
+    <select
+        id="review-product"
+        value={reviewProductId}
+        onChange={event =>
+            handleSelectReviewProduct(event.target.value)
+        }
+        required
+    >
+        {[
+            ...new Map(
+                getOrderDetails(reviewOrder)
+                    .filter(item =>
+                        getProductId(item) > 0 &&
+                        getVariantId(item) > 0
+                    )
+                    .map(item => [
+                        getVariantId(item),
+                        item
+                    ])
+            ).values()
+        ].map(item => {
+            const variantId = getVariantId(item);
+            const orderId = getOrderId(reviewOrder);
 
-                                        return (
-                                            <option
-                                                key={
-                                                    item.orderDetailId ??
-                                                    item.OrderDetailId ??
-                                                    `${productId}-${index}`
-                                                }
-                                                value={productId}
-                                            >
-                                                {(item.productName ??
-                                                    item.ProductName) ||
-                                                    "Sản phẩm"}
-                                                {isReviewed
-                                                    ? " — Đã đánh giá"
-                                                    : " — Chưa đánh giá"}
-                                            </option>
-                                        );
-                                    })}
-                            </select>
-                        </div>
+            const isReviewed = !!reviewedProducts[
+                getReviewKey(orderId, variantId)
+            ];
+
+            const productName =
+                item.productName ??
+                item.ProductName ??
+                "Sản phẩm";
+
+            const color =
+                item.color ?? item.Color ?? "Chưa rõ màu";
+
+            const size =
+                item.size ?? item.Size ?? "Chưa rõ size";
+
+            return (
+                <option
+                    key={variantId}
+                    value={variantId}
+                >
+                    {productName} - {color} - Size {size}
+                    {isReviewed
+                        ? " — Đã đánh giá"
+                        : " — Chưa đánh giá"}
+                </option>
+            );
+        })}
+    </select>
+</div>
 
                         {currentProductReviewed && (
                             <div className="order-review-existing">
                                 <p>
                                     <strong>
-                                        ✓ Bạn đã đánh giá sản phẩm này
+                                        ✓ Bạn đã đánh giá biến thể này
                                     </strong>
                                 </p>
                                 <p>
