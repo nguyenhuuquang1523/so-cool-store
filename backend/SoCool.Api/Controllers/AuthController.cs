@@ -33,94 +33,129 @@ public class AuthController : ControllerBase
         _emailService = emailService;
     }
 
-    // ĐĂNG KÝ
-    [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    
+// ĐĂNG KÝ
+[HttpPost("register")]
+public async Task<IActionResult> Register(
+    [FromBody] RegisterRequest request)
+{
+    // Kiểm tra email đầu vào
+    if (string.IsNullOrWhiteSpace(request.Email))
     {
-        string email = request.Email.Trim();
-
-        // Kiểm tra email đã tồn tại
-        bool emailExists = await _context.Users
-            .AnyAsync(u => u.Email == email);
-
-        if (emailExists)
+        return BadRequest(new
         {
-            return BadRequest(new
-            {
-                message = "Email này đã được sử dụng."
-            });
-        }
-
-        // Tìm vai trò Customer
-        var customerRole = await _context.Roles
-            .FirstOrDefaultAsync(r => r.RoleName == "Customer");
-
-        if (customerRole == null)
-        {
-            return StatusCode(500, new
-            {
-                message = "Chưa cấu hình vai trò Customer trong cơ sở dữ liệu."
-            });
-        }
-
-        using var transaction =
-            await _context.Database.BeginTransactionAsync();
-
-        try
-        {
-            // Tạo tài khoản mới
-            var user = new User
-            {
-                FullName = request.FullName.Trim(),
-                Email = email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(
-                    request.Password),
-                Phone = request.Phone,
-                Role = "Customer",
-                CreatedAt = DateTime.Now
-            };
-
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-
-            // Gán vai trò Customer cho tài khoản
-            var userRole = new User_role
-            {
-                UserId = user.UserId,
-                RoleId = customerRole.RoleId,
-                AssignedAt = DateTime.Now
-            };
-
-            _context.User_roles.Add(userRole);
-
-            // Tạo giỏ hàng cho tài khoản mới
-            var cart = new Cart
-            {
-                UserId = user.UserId,
-                CreatedAt = DateTime.Now,
-                UpdatedAt = DateTime.Now
-            };
-
-            _context.Carts.Add(cart);
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return Ok(new
-            {
-                message = "Đăng ký tài khoản thành công."
-            });
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-
-            return StatusCode(500, new
-            {
-                message = "Đã xảy ra lỗi khi đăng ký tài khoản."
-            });
-        }
+            message = "Vui lòng nhập email."
+        });
     }
+
+    // Chuẩn hóa email: bỏ khoảng trắng và chuyển thành chữ thường
+    string email = request.Email.Trim().ToLowerInvariant();
+
+    // Kiểm tra email đã tồn tại
+    bool emailExists = await _context.Users
+        .AnyAsync(u => u.Email.ToLower() == email);
+
+    if (emailExists)
+    {
+        return Conflict(new
+        {
+            message = "Email này đã được sử dụng. Vui lòng sử dụng email khác."
+        });
+    }
+
+    // Tìm vai trò Customer
+    var customerRole = await _context.Roles
+        .FirstOrDefaultAsync(r => r.RoleName == "Customer");
+
+    if (customerRole == null)
+    {
+        return StatusCode(500, new
+        {
+            message = "Chưa cấu hình vai trò Customer trong cơ sở dữ liệu."
+        });
+    }
+
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync();
+
+    try
+    {
+        // Tạo tài khoản mới
+        var user = new User
+        {
+            FullName = request.FullName.Trim(),
+            Email = email,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                request.Password),
+            Phone = string.IsNullOrWhiteSpace(request.Phone)
+    ? null
+    : request.Phone.Trim(),
+            Role = "Customer",
+            CreatedAt = DateTime.Now
+        };
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        // Gán vai trò Customer
+        var userRole = new User_role
+        {
+            UserId = user.UserId,
+            RoleId = customerRole.RoleId,
+            AssignedAt = DateTime.Now
+        };
+
+        _context.User_roles.Add(userRole);
+
+        // Tạo giỏ hàng cho tài khoản mới
+        var cart = new Cart
+        {
+            UserId = user.UserId,
+            CreatedAt = DateTime.Now,
+            UpdatedAt = DateTime.Now
+        };
+
+        _context.Carts.Add(cart);
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Ok(new
+        {
+            message = "Đăng ký tài khoản thành công."
+        });
+    }
+    catch (DbUpdateException)
+    {
+        await transaction.RollbackAsync();
+
+        // Kiểm tra lại email nếu xảy ra lỗi khi lưu
+        bool duplicateEmail = await _context.Users
+            .AnyAsync(u => u.Email.ToLower() == email);
+
+        if (duplicateEmail)
+        {
+            return Conflict(new
+            {
+                message = "Email này đã được sử dụng. Vui lòng sử dụng email khác."
+            });
+        }
+
+        return StatusCode(500, new
+        {
+            message = "Không thể lưu thông tin đăng ký. Vui lòng thử lại."
+        });
+    }
+    catch
+    {
+        await transaction.RollbackAsync();
+
+        return StatusCode(500, new
+        {
+            message = "Đã xảy ra lỗi khi đăng ký tài khoản."
+        });
+    }
+}
 
     // ĐĂNG NHẬP
 [HttpPost("login")]
@@ -556,31 +591,45 @@ public async Task<IActionResult> UploadAvatar(IFormFile file)
 
 
     
-    // GỬI OTP ĐẶT LẠI MẬT KHẨU
-    [HttpPost("forgot-password")]
-    public async Task<IActionResult> ForgotPassword(
-        [FromBody] ForgotPasswordRequest request)
+    
+[HttpPost("forgot-password")]
+public async Task<IActionResult> ForgotPassword(
+    [FromBody] ForgotPasswordRequest request)
+{
+    if (string.IsNullOrWhiteSpace(request.Email))
     {
-        const string genericMessage =
-            "Nếu email tồn tại và tài khoản hợp lệ, mã xác thực sẽ được gửi đến hộp thư của bạn.";
-
-        if (string.IsNullOrWhiteSpace(request.Email))
+        return BadRequest(new
         {
-            return BadRequest(new
-            {
-                message = "Vui lòng nhập email."
-            });
-        }
+            message = "Vui lòng nhập email."
+        });
+    }
 
-        string email = request.Email.Trim();
+    string email = request.Email.Trim().ToLowerInvariant();
 
-        var user = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
+    // Kiểm tra email đã đăng ký chưa
+    var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
 
-        if (user == null)
+    if (user == null)
+    {
+        return NotFound(new
         {
-            return Ok(new { message = genericMessage });
-        }
+            message = "Email này chưa được đăng ký tài khoản So-Cool."
+        });
+    }
+
+    // Kiểm tra trạng thái tài khoản
+    if (!user.IsActive)
+    {
+        return BadRequest(new
+        {
+            message = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên."
+        });
+    }
+
+    // Phần xử lý giới hạn gửi OTP, tạo OTP và gửi email
+    // Giữ nguyên toàn bộ code hiện tại phía dưới đoạn này.
+
 
         var now = DateTime.UtcNow;
 
@@ -660,7 +709,7 @@ public async Task<IActionResult> UploadAvatar(IFormFile file)
         // Gửi OTP thành công
         return Ok(new
         {
-            message = genericMessage
+            message = "Mã OTP đã được gửi đến email của bạn. Vui lòng kiểm tra hộp thư."
         });
     }
 

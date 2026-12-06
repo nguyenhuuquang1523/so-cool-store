@@ -98,9 +98,10 @@ public async Task<IActionResult> GetAllVariantsByProduct(int productId)
 // Upload ảnh cho một màu của sản phẩm
 [Authorize(Roles = "Admin")]
 [HttpPost("{id:int}/image")]
+[Consumes("multipart/form-data")]
 public async Task<IActionResult> UploadVariantImage(
     int id,
-    [FromForm] IFormFile image)
+    IFormFile image)
 {
     var variant = await _context.Variants
         .FirstOrDefaultAsync(v => v.VariantId == id);

@@ -17,8 +17,8 @@ public class RegisterRequest
     [MinLength(8, ErrorMessage = "Mật khẩu phải có ít nhất 8 ký tự")]
     public string Password { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+    // Số điện thoại không bắt buộc
     [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
     [StringLength(20)]
-    public string Phone { get; set; } = string.Empty;
+    public string? Phone { get; set; }
 }

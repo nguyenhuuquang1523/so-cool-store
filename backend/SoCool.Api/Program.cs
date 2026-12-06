@@ -1,4 +1,3 @@
-
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using SoCool.Api.Data;
 using SoCool.Api.Services;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,7 +58,27 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(x => x.Value?.Errors.Count > 0)
+                .SelectMany(x => x.Value!.Errors.Select(e =>
+                    e.ErrorMessage))
+                .ToList();
+
+            return new BadRequestObjectResult(new
+            {
+                message = errors.Count > 0
+                    ? string.Join(" ", errors)
+                    : "Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại."
+            });
+        };
+    });
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<EmailService>();
@@ -69,6 +89,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 // CORS

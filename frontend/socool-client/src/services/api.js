@@ -50,19 +50,35 @@ async function readResponse(response) {
     }
 }
 
-// Lấy thông báo lỗi từ Backend
+
 function getErrorMessage(data, fallback) {
     if (typeof data === "string" && data.trim()) {
         return data;
     }
 
+    // Ưu tiên thông báo do Backend chủ động trả về
+    if (data?.message) {
+        return data.message;
+    }
+
+    // Đọc lỗi validation trong ModelState của ASP.NET Core
+    if (data?.errors) {
+        const validationErrors = Object.values(data.errors)
+            .flat()
+            .filter(Boolean);
+
+        if (validationErrors.length > 0) {
+            return validationErrors.join("\n");
+        }
+    }
+
     return (
-        data?.message ||
-        data?.title ||
         data?.detail ||
+        data?.title ||
         fallback
     );
 }
+
 
 // =====================================================
 // 2. HÀM GỌI API DÙNG CHUNG

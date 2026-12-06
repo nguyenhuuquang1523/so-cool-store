@@ -6,7 +6,6 @@ import AdminStatistics from "./admin/AdminStatistics";
 
 import {
     getAllProducts,
-    createProduct,
     updateProduct,
     deleteProduct,
     restoreProduct, 
@@ -146,15 +145,6 @@ const [productSort, setProductSort] = useState("newest");
     };
 
     const [formData, setFormData] = useState(emptyForm);
-    // ===============================
-// THÊM NHIỀU SẢN PHẨM
-// ===============================
-
-const [showBulkProductForm, setShowBulkProductForm] = useState(false);
-const [bulkProductRows, setBulkProductRows] = useState([]);
-const [bulkProductSaving, setBulkProductSaving] = useState(false);
-const [bulkProductError, setBulkProductError] = useState("");
-const [expandedProductId, setExpandedProductId] = useState(null);
 // ===============================
 // NHẬP SẢN PHẨM TỪ EXCEL
 // ===============================
@@ -165,16 +155,6 @@ const [excelLoading, setExcelLoading] = useState(false);
 const [excelImporting, setExcelImporting] = useState(false);
 const [showExcelImport, setShowExcelImport] = useState(false);
 
-function createEmptyBulkProductRow() {
-    return {
-        rowId: `${Date.now()}-${Math.random()}`,
-        productName: "",
-        price: "",
-        stockQuantity: "",
-        imageUrl: "",
-        categoryId: ""
-    };
-}
     // ===============================
 // QUẢN LÝ DANH MỤC
 // ===============================
@@ -409,16 +389,6 @@ case "id-desc":
         }
     }, [activeMenu]);
 
-    // Mở form thêm sản phẩm
-    function openAddForm() {
-        const firstRow = createEmptyBulkProductRow();
-
-    setBulkProductRows([firstRow]);
-    setExpandedProductId(firstRow.rowId);
-    setBulkProductError("");
-    setShowBulkProductForm(true);
-    }
-
     // Mở form sửa sản phẩm
     function openEditForm(product) {
         setEditingProduct(product);
@@ -607,257 +577,72 @@ async function loadActiveCategories() {
     }
 }
 
-    // Thêm hoặc cập nhật sản phẩm
-    async function handleSubmit(event) {
-        event.preventDefault();
-
-        if (saving) return;
-
-        const productData = {
-            productName: formData.productName.trim(),
-            price: Number(formData.price),
-            stockQuantity: Number(formData.stockQuantity),
-            imageUrl: formData.imageUrl.trim() || null,
-            categoryId: formData.categoryId
-                ? Number(formData.categoryId)
-                : null
-        };
-
-        // Kiểm tra tên sản phẩm
-        if (!productData.productName) {
-            alert("Vui lòng nhập tên sản phẩm.");
-            return;
-        }
-
-        // Kiểm tra giá
-        if (
-            !Number.isFinite(productData.price) ||
-            productData.price < 0
-        ) {
-            alert("Giá sản phẩm không hợp lệ.");
-            return;
-        }
-
-        // Kiểm tra tồn kho
-        if (
-            !Number.isInteger(productData.stockQuantity) ||
-            productData.stockQuantity < 0
-        ) {
-            alert("Số lượng tồn kho phải là số nguyên không âm.");
-            return;
-        }
-
-        // Kiểm tra mã danh mục
-        if (
-            productData.categoryId !== null &&
-            (!Number.isInteger(productData.categoryId) ||
-                productData.categoryId < 1)
-        ) {
-            alert("Mã danh mục không hợp lệ.");
-            return;
-        }
-
-        try {
-            setSaving(true);
-            setError("");
-
-            if (editingProduct) {
-                await updateProduct(
-                    editingProduct.productId,
-                    productData
-                );
-
-                alert("Cập nhật sản phẩm thành công.");
-            } else {
-                await createProduct(productData);
-
-                alert("Thêm sản phẩm thành công.");
-            }
-
-            setShowForm(false);
-            setEditingProduct(null);
-            setFormData({ ...emptyForm });
-
-            await loadProducts();
-        } catch (err) {
-            alert(err.message || "Không thể lưu sản phẩm.");
-        } finally {
-            setSaving(false);
-        }
-    }
-
-
-// Đóng form
-function closeBulkProductForm() {
-    if (bulkProductSaving) return;
-
-    setShowBulkProductForm(false);
-    setBulkProductRows([]);
-    setBulkProductError("");
-}
-
-// Thêm một dòng sản phẩm
-function addBulkProductRow() {
-    const newRow = createEmptyBulkProductRow();
-
-    // Tự động thu gọn dòng cũ và mở dòng mới
-    setBulkProductRows((previous) => [
-        ...previous,
-        newRow
-    ]);
-
-    setExpandedProductId(newRow.rowId);
-}
-
-// Xóa một dòng sản phẩm
-function removeBulkProductRow(rowId) {
-    setBulkProductRows((previous) => {
-        const remainingRows = previous.filter(
-            (row) => row.rowId !== rowId
-        );
-
-        if (expandedProductId === rowId) {
-            setExpandedProductId(
-                remainingRows.length > 0
-                    ? remainingRows[remainingRows.length - 1].rowId
-                    : null
-            );
-        }
-
-        return remainingRows;
-    });
-}
-
-// Thay đổi dữ liệu từng dòng
-function handleBulkProductChange(rowId, field, value) {
-    setBulkProductRows((previous) =>
-        previous.map((row) =>
-            row.rowId === rowId
-                ? { ...row, [field]: value }
-                : row
-        )
-    );
-}
-
-// Lưu tất cả sản phẩm
-async function handleBulkProductSubmit(event) {
+    // Chỉ cập nhật sản phẩm
+async function handleSubmit(event) {
     event.preventDefault();
 
-    if (bulkProductSaving) return;
+    if (saving || !editingProduct) return;
 
-    if (bulkProductRows.length === 0) {
-        setBulkProductError("Vui lòng thêm ít nhất một sản phẩm.");
+    const productData = {
+        productName: formData.productName.trim(),
+        price: Number(formData.price),
+        stockQuantity: Number(formData.stockQuantity),
+        imageUrl: formData.imageUrl.trim() || null,
+        categoryId: formData.categoryId
+            ? Number(formData.categoryId)
+            : null
+    };
+
+    if (!productData.productName) {
+        alert("Vui lòng nhập tên sản phẩm.");
         return;
     }
 
-    const validRows = [];
-    const errors = [];
-
-    bulkProductRows.forEach((row, index) => {
-        const rowNumber = index + 1;
-        const productName = row.productName.trim();
-        const price = Number(row.price);
-        const stockQuantity = Number(row.stockQuantity);
-        const categoryId = row.categoryId
-            ? Number(row.categoryId)
-            : null;
-
-        if (!productName) {
-            errors.push(`Dòng ${rowNumber}: Chưa nhập tên sản phẩm.`);
-            return;
-        }
-
-        if (
-            row.price === "" ||
-            !Number.isFinite(price) ||
-            price < 0
-        ) {
-            errors.push(`Dòng ${rowNumber}: Giá bán không hợp lệ.`);
-            return;
-        }
-
-        if (
-            row.stockQuantity === "" ||
-            !Number.isInteger(stockQuantity) ||
-            stockQuantity < 0
-        ) {
-            errors.push(`Dòng ${rowNumber}: Số lượng tồn kho không hợp lệ.`);
-            return;
-        }
-
-        if (
-            categoryId !== null &&
-            (!Number.isInteger(categoryId) || categoryId < 1)
-        ) {
-            errors.push(`Dòng ${rowNumber}: Danh mục không hợp lệ.`);
-            return;
-        }
-
-        validRows.push({
-            rowId: row.rowId,
-            productData: {
-                productName,
-                price,
-                stockQuantity,
-                imageUrl: row.imageUrl.trim() || null,
-                categoryId
-            }
-        });
-    });
-
-    if (errors.length > 0) {
-        setBulkProductError(errors.join("\n"));
+    if (
+        !Number.isFinite(productData.price) ||
+        productData.price < 0
+    ) {
+        alert("Giá sản phẩm không hợp lệ.");
         return;
     }
 
-    const confirmed = window.confirm(
-        `Bạn có chắc chắn muốn thêm ${validRows.length} sản phẩm vào hệ thống không?`
-    );
+    if (
+        !Number.isInteger(productData.stockQuantity) ||
+        productData.stockQuantity < 0
+    ) {
+        alert("Số lượng tồn kho phải là số nguyên không âm.");
+        return;
+    }
 
-    if (!confirmed) return;
+    if (
+        productData.categoryId !== null &&
+        (!Number.isInteger(productData.categoryId) ||
+            productData.categoryId < 1)
+    ) {
+        alert("Mã danh mục không hợp lệ.");
+        return;
+    }
 
     try {
-        setBulkProductSaving(true);
-        setBulkProductError("");
+        setSaving(true);
+        setError("");
 
-        let successCount = 0;
-        const failedRows = [];
+        await updateProduct(
+            editingProduct.productId,
+            productData
+        );
 
-        // Gửi lần lượt từng sản phẩm lên API
-        for (const item of validRows) {
-            try {
-                await createProduct(item.productData);
-                successCount++;
-            } catch (err) {
-                failedRows.push({
-                    ...bulkProductRows.find(
-                        (row) => row.rowId === item.rowId
-                    ),
-                    error: err.message || "Không thể thêm sản phẩm."
-                });
-            }
-        }
+        alert("Cập nhật sản phẩm thành công.");
+
+        setShowForm(false);
+        setEditingProduct(null);
+        setFormData({ ...emptyForm });
 
         await loadProducts();
-
-        if (failedRows.length === 0) {
-            alert(`Đã thêm thành công ${successCount} sản phẩm.`);
-
-            setShowBulkProductForm(false);
-            setBulkProductRows([]);
-            setBulkProductError("");
-        } else {
-            setBulkProductRows(failedRows);
-            setBulkProductError(
-                `Đã thêm thành công ${successCount} sản phẩm. Có ${failedRows.length} sản phẩm chưa thêm được. Các dòng lỗi đã được giữ lại để bạn kiểm tra.`
-            );
-        }
     } catch (err) {
-        setBulkProductError(
-            err.message || "Có lỗi xảy ra khi thêm sản phẩm."
-        );
+        alert(err.message || "Không thể cập nhật sản phẩm.");
     } finally {
-        setBulkProductSaving(false);
+        setSaving(false);
     }
 }
 
@@ -2450,14 +2235,6 @@ async function submitResetUserPassword() {
             <i className="fas fa-file-excel"></i>
             {" "}Nhập từ Excel
         </button>
-
-        <button
-            type="button"
-            className="admin-btn-add"
-            onClick={openAddForm}
-        >
-            + Thêm sản phẩm
-        </button>
     </div>
 </div>
 
@@ -2813,7 +2590,7 @@ async function submitResetUserPassword() {
                                     <tbody>
                                         {filteredProducts.length === 0 ? (
                                             <tr>
-                                                <td colSpan="7">
+                                                <td colSpan="6">
                                                     {productFilter === "active"
                                                         ? "Chưa có sản phẩm đang hiển thị."
                                                         : "Chưa có sản phẩm nào bị ẩn."}
@@ -2921,11 +2698,7 @@ async function submitResetUserPassword() {
                                     className="admin-product-form"
                                     onSubmit={handleSubmit}
                                 >
-                                    <h2>
-                                        {editingProduct
-                                            ? "Cập nhật sản phẩm"
-                                            : "Thêm sản phẩm"}
-                                    </h2>
+                                   <h2>Cập nhật sản phẩm</h2>
 
                                     <label htmlFor="productName">
                                         Tên sản phẩm *
@@ -3025,228 +2798,14 @@ async function submitResetUserPassword() {
                                             className="admin-btn-save"
                                             disabled={saving}
                                         >
-                                            {saving
-                                                ? "Đang lưu..."
-                                                : editingProduct
-                                                    ? "Lưu thay đổi"
-                                                    : "Thêm sản phẩm"}
+                                            {saving ? "Đang lưu..." : "Lưu thay đổi"}
                                         </button>
                                     </div>
                                 </form>
                             </div>
                         )}
 
-
-{/* FORM THÊM NHIỀU SẢN PHẨM */}
-{showBulkProductForm && (
-    <div className="admin-form-overlay">
-        <form
-            className="admin-product-form admin-bulk-product-form"
-            onSubmit={handleBulkProductSubmit}
-        >
-            <h2>Thêm nhiều sản phẩm</h2>
-
-            <p className="admin-bulk-description">
-                Nhập thông tin sản phẩm theo từng dòng.
-                Bạn có thể thêm hoặc xóa dòng tùy ý.
-            </p>
-
-            <div className="admin-bulk-toolbar">
-                <strong>
-                    Danh sách sản phẩm ({bulkProductRows.length})
-                </strong>
-
-                <button
-                    type="button"
-                    className="admin-btn-add"
-                    onClick={addBulkProductRow}
-                    disabled={bulkProductSaving}
-                >
-                    + Thêm dòng
-                </button>
-            </div>
-
-            <div className="admin-bulk-rows">
-{bulkProductRows.map((row, index) => {
-    const isExpanded = expandedProductId === row.rowId;
-
-    return (
-        <div
-            className={`admin-bulk-row ${isExpanded ? "expanded" : "collapsed"}`}
-            key={row.rowId}
-        >
-            <div className="admin-bulk-row-header">
-                <button
-                    type="button"
-                    className="admin-bulk-toggle"
-                    onClick={() =>
-                        setExpandedProductId(
-                            isExpanded ? null : row.rowId
-                        )
-                    }
-                >
-                    <span>
-                        {isExpanded ? "▼" : "▶"} Sản phẩm {index + 1}
-                    </span>
-
-                    <span className="admin-bulk-summary">
-                        {row.productName.trim() || "Chưa nhập tên sản phẩm"}
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    className="admin-btn-hide"
-                    onClick={() => removeBulkProductRow(row.rowId)}
-                    disabled={bulkProductSaving}
-                >
-                    Xóa
-                </button>
-            </div>
-
-            {isExpanded && (
-                <div className="admin-bulk-row-content">
-                    <label>Tên sản phẩm *</label>
-                    <input
-                        value={row.productName}
-                        onChange={(event) =>
-                            handleBulkProductChange(
-                                row.rowId,
-                                "productName",
-                                event.target.value
-                            )
-                        }
-                        maxLength="200"
-                        placeholder="Ví dụ: Áo thun nam"
-                        required
-                        disabled={bulkProductSaving}
-                    />
-
-                    <div className="admin-bulk-grid">
-                        <div>
-                            <label>Giá bán *</label>
-                            <input
-                                type="number"
-                                min="0"
-                                step="1000"
-                                value={row.price}
-                                onChange={(event) =>
-                                    handleBulkProductChange(
-                                        row.rowId,
-                                        "price",
-                                        event.target.value
-                                    )
-                                }
-                                placeholder="Ví dụ: 250000"
-                                required
-                                disabled={bulkProductSaving}
-                            />
-                        </div>
-
-                        <div>
-                            <label>Số lượng tồn kho *</label>
-                            <input
-                                type="number"
-                                min="0"
-                                step="1"
-                                value={row.stockQuantity}
-                                onChange={(event) =>
-                                    handleBulkProductChange(
-                                        row.rowId,
-                                        "stockQuantity",
-                                        event.target.value
-                                    )
-                                }
-                                placeholder="Ví dụ: 50"
-                                required
-                                disabled={bulkProductSaving}
-                            />
-                        </div>
-                    </div>
-
-                    <label>Danh mục</label>
-                    <select
-                        value={row.categoryId}
-                        onChange={(event) =>
-                            handleBulkProductChange(
-                                row.rowId,
-                                "categoryId",
-                                event.target.value
-                            )
-                        }
-                        disabled={
-                            bulkProductSaving ||
-                            activeCategoryLoading
-                        }
-                    >
-                        <option value="">-- Chọn danh mục --</option>
-
-                        {activeCategories.map((category) => (
-                            <option
-                                key={category.categoryId}
-                                value={category.categoryId}
-                            >
-                                {category.categoryName}
-                            </option>
-                        ))}
-                    </select>
-
-                    <label>Đường dẫn ảnh</label>
-                    <input
-                        value={row.imageUrl}
-                        onChange={(event) =>
-                            handleBulkProductChange(
-                                row.rowId,
-                                "imageUrl",
-                                event.target.value
-                            )
-                        }
-                        maxLength="500"
-                        placeholder="/images/ten-anh.jpg"
-                        disabled={bulkProductSaving}
-                    />
-                </div>
-            )}
-        </div>
-    );
-})}
-            </div>
-
-            {bulkProductError && (
-                <pre className="admin-bulk-error">
-                    {bulkProductError}
-                </pre>
-            )}
-
-            <div className="admin-form-actions">
-                <button
-                    type="button"
-                    className="admin-btn-cancel"
-                    onClick={closeBulkProductForm}
-                    disabled={bulkProductSaving}
-                >
-                    Hủy
-                </button>
-
-                <button
-                    type="submit"
-                    className="admin-btn-save"
-                    disabled={
-                        bulkProductSaving ||
-                        bulkProductRows.length === 0
-                    }
-                >
-                    {bulkProductSaving
-                        ? "Đang lưu..."
-                        : `Lưu ${bulkProductRows.length} sản phẩm`}
-                </button>
-            </div>
-        </form>
-    </div>
-)}
-
-
-                        {/* ===============================
+{/* ===============================
     QUẢN LÝ BIẾN THỂ SẢN PHẨM
 ================================ */}
 

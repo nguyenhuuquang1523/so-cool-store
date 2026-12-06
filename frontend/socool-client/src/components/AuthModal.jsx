@@ -141,50 +141,59 @@ function AuthModal({ mode, onClose, onModeChange, onLogin }) {
         return Object.keys(errors).length === 0;
     }
 
-    async function handleSubmit(event) {
-        event.preventDefault();
+    
+async function handleSubmit(event) {
+    event.preventDefault();
 
-        setError("");
-        setSuccess("");
+    setError("");
+    setSuccess("");
 
-        if (!validateForm()) return;
+    if (!validateForm()) return;
 
-        setLoading(true);
+    setLoading(true);
 
-        try {
-            if (isRegister) {
-                const result = await register({
-                    fullName: form.fullName.trim(),
-                    email: form.email.trim(),
-                    password: form.password,
-                    phone: form.phone.trim(),
-                });
+    try {
+        if (isRegister) {
+            const result = await register({
+                fullName: form.fullName.trim(),
+                email: form.email.trim(),
+                password: form.password,
+                phone: form.phone.trim() || null,
+            });
 
-                setSuccess(
-                    result.message ||
-                    "Đăng ký thành công. Hãy đăng nhập tài khoản của bạn."
-                );
+            setSuccess(
+                result.message ||
+                "Đăng ký thành công. Hãy đăng nhập tài khoản của bạn."
+            );
 
-                setForm(previous => ({
-                    ...previous,
-                    password: "",
-                }));
+            setForm(previous => ({
+                ...previous,
+                password: "",
+            }));
 
-                onModeChange("login");
-            } else {
-                const result = await login(
-                    form.email.trim(),
-                    form.password
-                );
+            onModeChange("login");
+        } else {
+            const result = await login(
+                form.email.trim(),
+                form.password
+            );
 
-                onLogin(result);
-            }
-        } catch (err) {
-            setError(err.message || "Có lỗi xảy ra. Vui lòng thử lại.");
-        } finally {
-            setLoading(false);
+            onLogin(result);
         }
-    }
+    
+} catch (error) {
+    console.error("Lỗi đăng ký/đăng nhập:", error);
+
+    setError(
+        error.message ||
+        "Đã xảy ra lỗi. Vui lòng thử lại."
+    );
+} finally {
+    setLoading(false);
+}
+
+}
+
 
     function renderFieldError(name) {
         return fieldErrors[name] ? (
