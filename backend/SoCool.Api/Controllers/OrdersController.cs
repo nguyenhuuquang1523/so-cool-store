@@ -22,6 +22,57 @@ public class OrdersController : ControllerBase
         _context = context;
     }
 
+
+    // Danh sách lý do khách hàng hủy đơn
+    private static readonly string[] CustomerCancellationReasons =
+    {
+        "Đổi ý, không còn nhu cầu mua",
+        "Đặt nhầm sản phẩm hoặc số lượng",
+        "Tìm được sản phẩm khác phù hợp hơn",
+        "Giá sản phẩm hoặc phí vận chuyển cao",
+        "Muốn thay đổi địa chỉ nhận hàng",
+        "Thời gian giao hàng quá lâu",
+        "Lý do khác"
+    };
+
+    // Danh sách lý do Admin hủy đơn
+    private static readonly string[] AdminCancellationReasons =
+    {
+        "Sản phẩm đã hết hàng",
+        "Không thể xác nhận thông tin đơn hàng",
+        "Địa chỉ giao hàng không hợp lệ",
+        "Không liên hệ được với khách hàng",
+        "Phát hiện đơn hàng có dấu hiệu bất thường",
+        "Khách hàng yêu cầu hủy đơn",
+        "Lý do khác"
+    };
+
+    // Hàm kiểm tra lý do hủy đơn
+    private static bool IsValidCancellationRequest(
+        string? reason,
+        string? note,
+        string[] allowedReasons)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            return false;
+
+        string normalizedReason = reason.Trim();
+
+        if (!allowedReasons.Contains(normalizedReason))
+            return false;
+
+        if (normalizedReason == "Lý do khác" &&
+            string.IsNullOrWhiteSpace(note))
+            return false;
+
+        if (normalizedReason.Length > 100 ||
+            (note?.Trim().Length ?? 0) > 500)
+            return false;
+
+        return true;
+    }
+
+
 // TẠO MÃ ĐƠN HÀNG TỰ ĐỘNG
 private async Task<string> GenerateOrderCodeAsync(DateTime orderDate)
 {
@@ -550,6 +601,10 @@ public async Task<IActionResult> Reorder(ReorderRequest request)
                 o.ShippingFee,
                 o.TotalAmount,
                 o.Status,
+                o.CancellationReason,
+                o.CancellationNote,
+                o.CancelledAt,
+                o.CancelledBy,
                 o.PaymentMethod,
                 o.PaymentStatus,
                 o.PaymentDate,
@@ -590,6 +645,10 @@ public async Task<IActionResult> Reorder(ReorderRequest request)
                 o.ShippingFee,
                 o.TotalAmount,
                 o.Status,
+                o.CancellationReason,
+                o.CancellationNote,
+                o.CancelledAt,
+                o.CancelledBy,
                 o.PaymentMethod,
                 o.PaymentStatus,
                 o.PaymentDate,
@@ -622,100 +681,121 @@ public async Task<IActionResult> Reorder(ReorderRequest request)
     }
 
 
-// KHÁCH HỦY ĐƠN HÀNG
-[HttpPost("{id:int}/cancel")]
-public async Task<IActionResult> CancelOrder(int id)
-{
-    // 1. Lấy UserId từ JWT
-    var userIdClaim = User.FindFirst(
-        ClaimTypes.NameIdentifier
-    )?.Value;
-
-    if (!int.TryParse(userIdClaim, out int userId))
-    {
-        return Unauthorized(new
+    // KHÁCH HỦY ĐƠN HÀNG
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> CancelOrder(
+        int id,
+        [FromBody] CancelOrderRequest request)
         {
-            message = "Không xác định được tài khoản."
-        });
-    }
+        // 1. Lấy UserId từ JWT
+        var userIdClaim = User.FindFirst(
+            ClaimTypes.NameIdentifier
+        )?.Value;
 
-    // Bắt đầu transaction trước khi đọc đơn hàng
-await using var transaction =
-    await _context.Database.BeginTransactionAsync(
-        IsolationLevel.Serializable
-    );
-
-// Tìm đơn hàng thuộc tài khoản đang đăng nhập
-var order = await _context.Orders
-    .Include(o => o.Order_details)
-        .ThenInclude(d => d.Variant)
-    .FirstOrDefaultAsync(o =>
-        o.OrderId == id && o.UserId == userId
-    );
-
-if (order == null)
-{
-    return NotFound(new
-    {
-        message = "Không tìm thấy đơn hàng."
-    });
-}
-
-// Chỉ cho phép hủy khi đơn đang chờ xác nhận
-// hoặc đã được xác nhận
-if (order.Status != "Pending" &&
-    order.Status != "Confirmed")
-{
-    return BadRequest(new
-    {
-        message = "Đơn hàng hiện tại không thể hủy."
-    });
-}
-
-    try
-    {
-        // 5. Hoàn lại số lượng sản phẩm vào kho
-        foreach (var detail in order.Order_details)
+        if (!int.TryParse(userIdClaim, out int userId))
         {
-            if (detail.Variant == null)
+            return Unauthorized(new
             {
-                throw new InvalidOperationException(
-                    "Không tìm thấy biến thể sản phẩm của đơn hàng."
-                );
-            }
-
-            detail.Variant.StockQuantity += detail.Quantity;
+                message = "Không xác định được tài khoản."
+            });
         }
 
-        // 6. Cập nhật trạng thái đơn hàng
-        order.Status = "Cancelled";
-
-        // Không tự ý thay đổi PaymentStatus.
-        // Nếu đã thanh toán chuyển khoản, cần xử lý hoàn tiền riêng.
-
-        await _context.SaveChangesAsync();
-
-        // 7. Hoàn tất transaction
-        await transaction.CommitAsync();
-
-        return Ok(new
+        // Kiểm tra dữ liệu yêu cầu hủy
+        if (request == null ||
+            !IsValidCancellationRequest(
+                request.CancellationReason,
+                request.CancellationNote,
+                CustomerCancellationReasons))
         {
-            message = "Hủy đơn hàng thành công.",
-            orderId = order.OrderId,
-            status = order.Status,
-            paymentStatus = order.PaymentStatus
-        });
-    }
-    catch
-    {
-        await transaction.RollbackAsync();
+            return BadRequest(new
+            {
+                message = "Vui lòng chọn lý do hủy hợp lệ. " +
+                        "Nếu chọn lý do khác, vui lòng nhập ghi chú."
+            });
+        }
 
-        return StatusCode(500, new
+        // Bắt đầu transaction trước khi đọc đơn hàng
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable
+            );
+
+        // Tìm đơn hàng thuộc tài khoản đang đăng nhập
+        var order = await _context.Orders
+            .Include(o => o.Order_details)
+                .ThenInclude(d => d.Variant)
+            .FirstOrDefaultAsync(o =>
+                o.OrderId == id && o.UserId == userId
+            );
+
+        if (order == null)
         {
-            message = "Hủy đơn hàng thất bại. Vui lòng thử lại."
-        });
+            return NotFound(new
+            {
+                message = "Không tìm thấy đơn hàng."
+            });
+        }
+
+        // Chỉ cho phép hủy khi đơn đang chờ xác nhận
+        // hoặc đã được xác nhận
+        if (order.Status != "Pending" &&
+            order.Status != "Confirmed")
+        {
+            return BadRequest(new
+            {
+                message = "Đơn hàng hiện tại không thể hủy."
+            });
+        }
+
+        try
+        {
+            // 5. Hoàn lại số lượng sản phẩm vào kho
+            foreach (var detail in order.Order_details)
+            {
+                if (detail.Variant == null)
+                {
+                    throw new InvalidOperationException(
+                        "Không tìm thấy biến thể sản phẩm của đơn hàng."
+                    );
+                }
+
+                detail.Variant.StockQuantity += detail.Quantity;
+            }
+
+            // 6. Cập nhật trạng thái đơn hàng
+            // Cập nhật trạng thái và thông tin hủy đơn
+            order.Status = "Cancelled";
+            order.CancellationReason = request.CancellationReason!.Trim();
+            order.CancellationNote = request.CancellationNote?.Trim();
+            order.CancelledAt = DateTime.Now;
+            order.CancelledBy = "Customer";
+
+            // Không tự ý thay đổi PaymentStatus.
+            // Nếu đã thanh toán chuyển khoản, cần xử lý hoàn tiền riêng.
+
+            await _context.SaveChangesAsync();
+
+            // 7. Hoàn tất transaction
+            await transaction.CommitAsync();
+
+            return Ok(new
+            {
+                message = "Hủy đơn hàng thành công.",
+                orderId = order.OrderId,
+                status = order.Status,
+                paymentStatus = order.PaymentStatus
+            });
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+
+            return StatusCode(500, new
+            {
+                message = "Hủy đơn hàng thất bại. Vui lòng thử lại."
+            });
+        }
     }
-}
 
 // KHÁCH XÁC NHẬN ĐÃ NHẬN HÀNG
 [HttpPost("{id:int}/confirm-received")]
@@ -793,6 +873,10 @@ public async Task<IActionResult> ConfirmReceived(int id)
                 o.TotalAmount,
 
                 o.Status,
+                o.CancellationReason,
+                o.CancellationNote,
+                o.CancelledAt,
+                o.CancelledBy,
                 o.PaymentMethod,
                 o.PaymentStatus,
                 o.PaymentDate,
@@ -827,6 +911,10 @@ public async Task<IActionResult> ConfirmReceived(int id)
                 o.TotalAmount,
 
                 o.Status,
+                o.CancellationReason,
+                o.CancellationNote,
+                o.CancelledAt,
+                o.CancelledBy,
                 o.PaymentMethod,
                 o.PaymentStatus,
                 o.PaymentDate,
@@ -909,6 +997,20 @@ public async Task<IActionResult> ConfirmReceived(int id)
 
         newStatus = normalizedStatus;
 
+        // Nếu Admin hủy đơn thì bắt buộc phải có lý do
+if (newStatus == "Cancelled" &&
+    !IsValidCancellationRequest(
+        request.CancellationReason,
+        request.CancellationNote,
+        AdminCancellationReasons))
+{
+    return BadRequest(new
+    {
+        message = "Vui lòng chọn lý do hủy hợp lệ. " +
+                  "Nếu chọn lý do khác, vui lòng nhập ghi chú."
+    });
+}
+
         // Bắt đầu transaction để đảm bảo cập nhật trạng thái
         // và tồn kho được thực hiện đồng thời
         using var transaction =
@@ -977,7 +1079,7 @@ if (order.PaymentMethod == "BankTransfer" &&
             }
 
             // Nếu Admin hủy đơn, hoàn lại tồn kho
-            // Chỉ hoàn kho khi đơn đang Pending hoặc Confirmed
+            // Chỉ hoàn kho khi đơn được hủy trước khi chuyển sang Shipping.
             if (newStatus == "Cancelled")
             {
                 foreach (var detail in order.Order_details)
@@ -995,8 +1097,21 @@ if (order.PaymentMethod == "BankTransfer" &&
                 }
             }
 
-            // Cập nhật trạng thái
-            order.Status = newStatus;
+                // Cập nhật trạng thái
+                order.Status = newStatus;
+
+                // Lưu thông tin nếu Admin hủy đơn
+                if (newStatus == "Cancelled")
+                {
+                    order.CancellationReason =
+                        request.CancellationReason!.Trim();
+
+                    order.CancellationNote =
+                        request.CancellationNote?.Trim();
+
+                    order.CancelledAt = DateTime.Now;
+                    order.CancelledBy = "Admin";
+                }
 
             await _context.SaveChangesAsync();
 

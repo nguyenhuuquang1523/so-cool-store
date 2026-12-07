@@ -236,6 +236,21 @@ const [selectedOrder, setSelectedOrder] = useState(null);
 const [orderDetailLoading, setOrderDetailLoading] = useState(false);
 
 const [updatingOrderId, setUpdatingOrderId] = useState(null);
+const [showCancelOrderModal, setShowCancelOrderModal] = useState(false);
+const [cancelOrderTarget, setCancelOrderTarget] = useState(null);
+const [adminCancellationReason, setAdminCancellationReason] = useState("");
+const [adminCancellationNote, setAdminCancellationNote] = useState("");
+
+// Danh sách lý do Admin hủy đơn hàng
+const adminCancellationReasons = [
+    "Sản phẩm đã hết hàng",
+    "Không thể xác nhận thông tin đơn hàng",
+    "Địa chỉ giao hàng không hợp lệ",
+    "Không liên hệ được với khách hàng",
+    "Phát hiện đơn hàng có dấu hiệu bất thường",
+    "Khách hàng yêu cầu hủy đơn",
+    "Lý do khác"
+];
 // ===============================
 // QUẢN LÝ TÀI KHOẢN
 // ===============================
@@ -2039,6 +2054,15 @@ function closeOrderDetail() {
 async function handleUpdateOrderStatus(order, newStatus) {
     if (!newStatus || newStatus === order.status) return;
 
+    // Nếu Admin chọn hủy đơn thì mở modal nhập lý do
+    if (newStatus === "Cancelled") {
+        setCancelOrderTarget(order);
+        setAdminCancellationReason("");
+        setAdminCancellationNote("");
+        setShowCancelOrderModal(true);
+        return;
+    }
+
     const confirmed = window.confirm(
         `Bạn có chắc chắn muốn chuyển đơn hàng ${order.orderCode} sang trạng thái "${getOrderStatusLabel(newStatus)}" không?`
     );
@@ -2049,16 +2073,12 @@ async function handleUpdateOrderStatus(order, newStatus) {
         setUpdatingOrderId(order.orderId);
         setOrderError("");
 
-        await updateOrderStatusAdmin(
-            order.orderId,
-            newStatus
-        );
+        await updateOrderStatusAdmin(order.orderId, newStatus);
 
         alert("Cập nhật trạng thái đơn hàng thành công.");
 
         await loadOrders();
 
-        // Nếu đang mở chi tiết đơn hàng thì tải lại chi tiết
         if (selectedOrder?.orderId === order.orderId) {
             const refreshedOrder = await getOrderDetailAdmin(
                 order.orderId
@@ -2067,35 +2087,77 @@ async function handleUpdateOrderStatus(order, newStatus) {
             setSelectedOrder(refreshedOrder);
         }
     } catch (err) {
-        alert(
-            err.message || "Không thể cập nhật trạng thái đơn hàng."
-        );
+        alert(err.message || "Không thể cập nhật trạng thái đơn hàng.");
     } finally {
         setUpdatingOrderId(null);
     }
 }
-const handleConfirmPayment = async (order) => {
-    const confirmed = window.confirm(
-        `Bạn xác nhận đã nhận được tiền chuyển khoản của đơn hàng ${order.orderCode || order.orderId}?`
-    );
 
-    if (!confirmed) return;
+// Xác nhận hủy đơn hàng với lý do
+async function submitAdminCancelOrder() {
+    if (!cancelOrderTarget) return;
+
+    if (!adminCancellationReason) {
+        setOrderError("Vui lòng chọn lý do hủy đơn hàng.");
+        return;
+    }
+
+    if (
+        adminCancellationReason === "Lý do khác" &&
+        !adminCancellationNote.trim()
+    ) {
+        setOrderError("Vui lòng nhập cụ thể lý do hủy đơn hàng.");
+        return;
+    }
 
     try {
+        const order = cancelOrderTarget;
+
         setUpdatingOrderId(order.orderId);
+        setOrderError("");
 
-        await confirmPaymentAdmin(order.orderId);
+        await updateOrderStatusAdmin(
+            order.orderId,
+            "Cancelled",
+            {
+                cancellationReason: adminCancellationReason,
+                cancellationNote: adminCancellationNote.trim()
+            }
+        );
 
-        alert("Đã xác nhận nhận tiền thành công!");
+        alert("Đã hủy đơn hàng thành công.");
+
+        setShowCancelOrderModal(false);
+        setCancelOrderTarget(null);
+        setAdminCancellationReason("");
+        setAdminCancellationNote("");
 
         await loadOrders();
-        await openOrderDetail(order.orderId);
-    } catch (error) {
-        alert(error.message || "Có lỗi khi xác nhận thanh toán.");
+
+        if (selectedOrder?.orderId === order.orderId) {
+            const refreshedOrder = await getOrderDetailAdmin(
+                order.orderId
+            );
+
+            setSelectedOrder(refreshedOrder);
+        }
+    } catch (err) {
+        alert(err.message || "Không thể hủy đơn hàng.");
     } finally {
         setUpdatingOrderId(null);
     }
-};
+}
+
+// Đóng modal hủy đơn
+function closeAdminCancelOrderModal() {
+    if (updatingOrderId !== null) return;
+
+    setShowCancelOrderModal(false);
+    setCancelOrderTarget(null);
+    setAdminCancellationReason("");
+    setAdminCancellationNote("");
+    setOrderError("");
+}
 // Tải danh sách tài khoản
 async function loadUsers() {
     try {
@@ -3801,6 +3863,19 @@ async function submitResetUserPassword() {
                                                         Hoàn thành
                                                     </button>
                                                 )}
+
+                                                {["Pending", "Confirmed", "Preparing"].includes(order.status) && (
+                                                    <button
+                                                        type="button"
+                                                        className="admin-btn-hide"
+                                                        disabled={updatingOrderId !== null}
+                                                        onClick={() =>
+                                                            handleUpdateOrderStatus(order, "Cancelled")
+                                                        }
+                                                    >
+                                                        Hủy đơn
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -3878,6 +3953,36 @@ async function submitResetUserPassword() {
                                         <strong>Trạng thái đơn hàng:</strong>{" "}
                                         {getOrderStatusLabel(selectedOrder.status)}
                                     </p>
+
+                            {selectedOrder.status === "Cancelled" && (
+                                <>
+                                    <p>
+                                        <strong>Lý do hủy:</strong>{" "}
+                                        {selectedOrder.cancellationReason || "—"}
+                                    </p>
+
+                                    {selectedOrder.cancellationNote && (
+                                        <p>
+                                            <strong>Ghi chú:</strong>{" "}
+                                            {selectedOrder.cancellationNote}
+                                        </p>
+                                    )}
+
+                                    <p>
+                                        <strong>Thời gian hủy:</strong>{" "}
+                                        {formatOrderDate(selectedOrder.cancelledAt)}
+                                    </p>
+
+                                    <p>
+                                        <strong>Người hủy:</strong>{" "}
+                                        {selectedOrder.cancelledBy === "Admin"
+                                            ? "Quản trị viên"
+                                            : selectedOrder.cancelledBy === "Customer"
+                                                ? "Khách hàng"
+                                                : "—"}
+                                    </p>
+                                </>
+                            )}
                                 </div>
 
                                 <h3>Sản phẩm trong đơn hàng</h3>
@@ -4095,6 +4200,113 @@ async function submitResetUserPassword() {
                 </div>
             )}
 
+            {showCancelOrderModal && cancelOrderTarget && (
+                <div
+                    className="admin-form-overlay"
+                    onClick={closeAdminCancelOrderModal}
+                >
+                    <div
+                        className="admin-cancel-order-modal"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="admin-cancel-order-header">
+                            <h2>Xác nhận hủy đơn hàng</h2>
+
+                            <button
+                                type="button"
+                                onClick={closeAdminCancelOrderModal}
+                                disabled={updatingOrderId !== null}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="admin-cancel-order-body">
+                            <p>
+                                Đơn hàng:{" "}
+                                <strong>
+                                    {cancelOrderTarget.orderCode ||
+                                        cancelOrderTarget.orderId}
+                                </strong>
+                            </p>
+
+                            <label htmlFor="adminCancellationReason">
+                                Lý do hủy đơn hàng <span>*</span>
+                            </label>
+
+                            <select
+                                id="adminCancellationReason"
+                                value={adminCancellationReason}
+                                onChange={(event) => {
+                                    setAdminCancellationReason(event.target.value);
+                                    setOrderError("");
+                                }}
+                                disabled={updatingOrderId !== null}
+                            >
+                                <option value="">-- Chọn lý do hủy --</option>
+
+                                {adminCancellationReasons.map((reason) => (
+                                    <option key={reason} value={reason}>
+                                        {reason}
+                                    </option>
+                                ))}
+                            </select>
+
+                            {adminCancellationReason === "Lý do khác" && (
+                                <>
+                                    <label htmlFor="adminCancellationNote">
+                                        Ghi chú lý do <span>*</span>
+                                    </label>
+
+                                    <textarea
+                                        id="adminCancellationNote"
+                                        value={adminCancellationNote}
+                                        onChange={(event) => {
+                                            setAdminCancellationNote(event.target.value);
+                                            setOrderError("");
+                                        }}
+                                        placeholder="Nhập cụ thể lý do hủy đơn hàng..."
+                                        maxLength={500}
+                                        rows={4}
+                                        disabled={updatingOrderId !== null}
+                                    />
+
+                                    <small>
+                                        {adminCancellationNote.length}/500 ký tự
+                                    </small>
+                                </>
+                            )}
+
+                            {orderError && (
+                                <p className="admin-error">{orderError}</p>
+                            )}
+                        </div>
+
+                        <div className="admin-cancel-order-actions">
+                            <button
+                                type="button"
+                                className="admin-btn-cancel"
+                                onClick={closeAdminCancelOrderModal}
+                                disabled={updatingOrderId !== null}
+                            >
+                                Đóng
+                            </button>
+
+                            <button
+                                type="button"
+                                className="admin-btn-hide"
+                                onClick={submitAdminCancelOrder}
+                                disabled={updatingOrderId !== null}
+                            >
+                                {updatingOrderId === cancelOrderTarget.orderId
+                                    ? "Đang xử lý..."
+                                    : "Xác nhận hủy đơn"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </section>
                 );
 
@@ -4169,6 +4381,7 @@ async function submitResetUserPassword() {
                                 <th>Mã tài khoản</th>
                                 <th>Họ và tên</th>
                                 <th>Email</th>
+                                <th>Vai trò</th>
                                 <th>Số điện thoại</th>
                                 <th>Ngày đăng ký</th>
                                 <th>Trạng thái</th>
@@ -4179,7 +4392,7 @@ async function submitResetUserPassword() {
                         <tbody>
                             {users.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7">
+                                    <td colSpan="8">
                                         Không tìm thấy tài khoản nào.
                                     </td>
                                 </tr>
@@ -4191,6 +4404,20 @@ async function submitResetUserPassword() {
                                         <td>{user.fullName}</td>
 
                                         <td>{user.email}</td>
+
+                                        <td>
+                                            <span
+                                                className={
+                                                    user.role?.toLowerCase() === "admin"
+                                                        ? "admin-user-role admin-user-role-admin"
+                                                        : "admin-user-role admin-user-role-customer"
+                                                }
+                                            >
+                                                {user.role?.toLowerCase() === "admin"
+                                                    ? "Quản trị viên"
+                                                    : "Khách hàng"}
+                                            </span>
+                                        </td>
 
                                         <td>{user.phone || "—"}</td>
 
@@ -4210,48 +4437,48 @@ async function submitResetUserPassword() {
 
                                         <td>
                                             <div className="admin-product-actions">
+                                                {user.role?.toLowerCase() === "customer" ? (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            className="admin-btn-edit"
+                                                            disabled={updatingUserId === user.userId}
+                                                            onClick={() =>
+                                                                handleResetUserPassword(user)
+                                                            }
+                                                        >
+                                                            Đặt lại mật khẩu
+                                                        </button>
 
-                                                <button
-                                                    type="button"
-                                                    className="admin-btn-edit"
-                                                    disabled={
-                                                        updatingUserId === user.userId
-                                                    }
-                                                    onClick={() =>
-                                                        handleResetUserPassword(user)
-                                                    }
-                                                >
-                                                    Đặt lại mật khẩu
-                                                </button>
-
-                                                {user.isActive ? (
-                                                    <button
-                                                        type="button"
-                                                        className="admin-btn-hide"
-                                                        disabled={
-                                                            updatingUserId === user.userId
-                                                        }
-                                                        onClick={() =>
-                                                            handleToggleUserStatus(user)
-                                                        }
-                                                    >
-                                                        Khóa
-                                                    </button>
+                                                        {user.isActive ? (
+                                                            <button
+                                                                type="button"
+                                                                className="admin-btn-hide"
+                                                                disabled={updatingUserId === user.userId}
+                                                                onClick={() =>
+                                                                    handleToggleUserStatus(user)
+                                                                }
+                                                            >
+                                                                Khóa
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                className="admin-btn-restore"
+                                                                disabled={updatingUserId === user.userId}
+                                                                onClick={() =>
+                                                                    handleToggleUserStatus(user)
+                                                                }
+                                                            >
+                                                                Mở khóa
+                                                            </button>
+                                                        )}
+                                                    </>
                                                 ) : (
-                                                    <button
-                                                        type="button"
-                                                        className="admin-btn-restore"
-                                                        disabled={
-                                                            updatingUserId === user.userId
-                                                        }
-                                                        onClick={() =>
-                                                            handleToggleUserStatus(user)
-                                                        }
-                                                    >
-                                                        Mở khóa
-                                                    </button>
+                                                    <span className="admin-user-admin-label">
+                                                        Tài khoản quản trị
+                                                    </span>
                                                 )}
-
                                             </div>
                                         </td>
                                     </tr>

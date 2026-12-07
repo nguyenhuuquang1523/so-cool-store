@@ -3275,3 +3275,92 @@
         font-size: 13px;
     }
 }
+.admin-cancel-order-modal {
+    width: min(500px, 94vw);
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.admin-cancel-order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-cancel-order-header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.admin-cancel-order-header button {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.admin-cancel-order-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-cancel-order-body label {
+    font-weight: 600;
+}
+
+.admin-cancel-order-body label span {
+    color: #dc2626;
+}
+
+.admin-cancel-order-body select,
+.admin-cancel-order-body textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.admin-cancel-order-body textarea {
+    resize: vertical;
+}
+
+.admin-cancel-order-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+/* Nhãn vai trò tài khoản */
+.admin-user-role {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-user-role-admin {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.admin-user-role-customer {
+    color: #15803d;
+    background: #dcfce7;
+}
+.admin-user-admin-label {
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}

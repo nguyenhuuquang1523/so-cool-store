@@ -357,41 +357,54 @@ public class StatisticsController : ControllerBase
             })
             .ToList();
 
+
         // 11. Thống kê khách hàng có nhiều đơn hủy
-        var cancelledGroups = await ordersQuery
+        // Lọc theo thời điểm hủy đơn trong khoảng thời gian đang chọn
+        var cancellationQuery = _context.Orders
+            .AsNoTracking()
             .Where(o =>
                 o.Status == "Cancelled" &&
-                o.UserId.HasValue)
-            .GroupBy(o => o.UserId!.Value)
-            .Select(g => new
+                o.CancelledAt.HasValue);
+
+        if (startDate.HasValue)
+        {
+            cancellationQuery = cancellationQuery.Where(o =>
+                o.CancelledAt!.Value >= startDate.Value);
+        }
+
+        if (endExclusive.HasValue)
+        {
+            cancellationQuery = cancellationQuery.Where(o =>
+                o.CancelledAt!.Value < endExclusive.Value);
+        }
+
+        // Lấy chi tiết từng đơn hủy của khách hàng đã đăng nhập
+        var cancelledOrderDetailsRaw = await cancellationQuery
+            .Where(o => o.UserId.HasValue)
+            .OrderByDescending(o => o.CancelledAt)
+            .Select(o => new
             {
-                userId = g.Key,
-                cancelledCount = g.Count(),
-                cancelledAmount = g.Sum(o => o.TotalAmount)
+                userId = o.UserId!.Value,
+                customerName = o.User != null
+                    ? o.User.FullName
+                    : o.CustomerName,
+                email = o.User != null
+                    ? o.User.Email
+                    : null,
+                orderId = o.OrderId,
+                orderCode = o.OrderCode,
+                cancelledAt = o.CancelledAt,
+                cancelledBy = o.CancelledBy,
+                cancellationReason =
+                    string.IsNullOrWhiteSpace(o.CancellationReason)
+                        ? "Không xác định"
+                        : o.CancellationReason,
+                totalAmount = o.TotalAmount
             })
-            .OrderByDescending(g => g.cancelledCount)
-            .Take(10)
             .ToListAsync();
 
-        var cancelledUserIds = cancelledGroups
-            .Select(x => x.userId)
-            .ToList();
-
-        var cancelledUsers = await _context.Users
-            .AsNoTracking()
-            .Where(u => cancelledUserIds.Contains(u.UserId))
-            .Select(u => new
-            {
-                u.UserId,
-                u.FullName,
-                u.Email,
-                u.Phone
-            })
-            .ToListAsync();
-
-        var cancelledUserLookup = cancelledUsers
-            .ToDictionary(u => u.UserId);
-
+        // Tổng số đơn hàng của từng khách hàng trong kỳ
+        // Dựa trên ngày đặt hàng (OrderDate)
         var customerOrderCounts = await ordersQuery
             .Where(o => o.UserId.HasValue)
             .GroupBy(o => o.UserId!.Value)
@@ -405,38 +418,62 @@ public class StatisticsController : ControllerBase
         var customerOrderLookup = customerOrderCounts
             .ToDictionary(x => x.userId, x => x.totalOrders);
 
-        var topCancelledCustomers = cancelledGroups
-            .Where(g => cancelledUserLookup.ContainsKey(g.userId))
+        // Nhóm các đơn hủy theo khách hàng
+        var topCancelledCustomers = cancelledOrderDetailsRaw
+            .GroupBy(o => o.userId)
             .Select(g =>
             {
-                var user = cancelledUserLookup[g.userId];
+                var firstOrder = g.First();
+
+                int cancelledCount = g.Count();
+
+                decimal cancelledAmount =
+                    g.Sum(o => o.totalAmount);
 
                 int customerTotalOrders =
                     customerOrderLookup.TryGetValue(
-                        g.userId, out var count)
+                        g.Key, out var count)
                         ? count
                         : 0;
 
                 decimal cancellationRate =
                     customerTotalOrders > 0
                         ? Math.Round(
-                            (decimal)g.cancelledCount /
+                            (decimal)cancelledCount /
                             customerTotalOrders * 100, 2)
                         : 0;
 
                 return new
                 {
-                    userId = g.userId,
-                    fullName = user.FullName,
-                    email = user.Email,
-                    phone = user.Phone,
+                    userId = g.Key,
+                    fullName = firstOrder.customerName,
+                    email = firstOrder.email,
+
                     totalOrders = customerTotalOrders,
-                    cancelledOrders = g.cancelledCount,
-                    cancelledAmount = g.cancelledAmount,
-                    cancellationRate
+                    cancelledOrders = cancelledCount,
+                    cancellationRate,
+                    cancelledAmount,
+
+                    // Chi tiết từng đơn hủy
+                    cancelledOrderDetails = g
+                        .OrderByDescending(o => o.cancelledAt)
+                        .Select(o => new
+                        {
+                            orderId = o.orderId,
+                            orderCode = o.orderCode,
+                            cancelledAt = o.cancelledAt,
+                            cancelledBy = o.cancelledBy == "Admin"
+                                ? "Admin"
+                                : "Khách hàng",
+                            cancellationReason = o.cancellationReason,
+                            totalAmount = o.totalAmount
+                        })
+                        .ToList()
                 };
             })
             .OrderByDescending(g => g.cancelledOrders)
+            .ThenByDescending(g => g.cancelledAmount)
+            .Take(10)
             .ToList();
 
         // 12. Chi tiết đơn hàng trong kỳ
@@ -590,9 +627,9 @@ cancelledOrderGrowthRate = previousCancelledOrders > 0
             orderDetails,
 
             // Đơn hoàn thành nhưng chưa được tính doanh thu
-excludedCompletedOrders,
-excludedCompletedOrderCount,
-excludedCompletedOrderAmount,
+            excludedCompletedOrders,
+            excludedCompletedOrderCount,
+            excludedCompletedOrderAmount,
 
             // So sánh kỳ trước
             comparison = new

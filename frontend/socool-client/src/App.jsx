@@ -285,6 +285,7 @@ function App() {
   // ------------------------------------------------------------
   const [addingToCart, setAddingToCart] = useState(false);
   const [cartItems, setCartItems] = useState([]);
+  const [orderCount, setOrderCount] = useState(0);
   const [selectedCartItems, setSelectedCartItems] = useState([]);
   const [showCheckout, setShowCheckout] = useState(false);
   const [reorderCheckoutOnly, setReorderCheckoutOnly] = useState(false);
@@ -346,7 +347,8 @@ const [currentUser, setCurrentUser] = useState(() => {
     }
 });
 
-// Tải số lượng đơn hàng của khách hàng đang đăng nhập
+
+// Tải và tự động cập nhật số lượng đơn hàng mỗi 5 giây
 
 useEffect(() => {
     let cancelled = false;
@@ -409,12 +411,21 @@ useEffect(() => {
         }
     }
 
+    // Tải ngay lần đầu
     loadOrdersCount();
 
+    // Tự động tải lại sau mỗi 5 giây
+    const interval = setInterval(() => {
+        loadOrdersCount();
+    }, 5000);
+
+    // Dọn dẹp khi đăng xuất hoặc currentUser thay đổi
     return () => {
         cancelled = true;
+        clearInterval(interval);
     };
 }, [currentUser]);
+
 
 const isAdmin = currentUser?.role?.toLowerCase() === "admin";
 
@@ -503,6 +514,7 @@ async function loadCart() {
         setCartItems([]);
     }
 }
+
 useEffect(() => {
     if (currentUser) {
         loadCart();
@@ -1864,111 +1876,94 @@ function getProductImageUrl(imageUrl) {
                         />
 
                         <div className="cart-item-main">
-                          <div className="cart-item-info">
-                            <h3>{item.productName || item.ProductName}</h3>
+                            {/* BÊN TRÁI: THÔNG TIN SẢN PHẨM */}
+                            <div className="cart-item-info">
+                                <h3>{item.productName || item.ProductName}</h3>
 
-                            <div className="cart-item-variant-row">
-                              <span className="cart-variant-badge">
-                                Màu: {color} / Size: {size}
-                              </span>
+                                <div className="cart-item-variant-row">
+                                    <span className="cart-variant-badge">
+                                        Màu: {color} / Size: {size}
+                                    </span>
 
-                              <button
-                                type="button"
-                                className="change-variant-button"
-                                onClick={() => openChangeVariant(item)}
-                              >
-                                Đổi màu / size
-                              </button>
+                                    <button
+                                        type="button"
+                                        className="change-variant-button"
+                                        onClick={() => openChangeVariant(item)}
+                                    >
+                                        Đổi màu / Size
+                                    </button>
+                                </div>
+
+                                <p className="cart-unit-price">
+                                    <strong>{formatPrice(unitPrice)}</strong>
+                                </p>
                             </div>
 
-                            <p className="cart-unit-price">
-                              Đơn giá: <strong>{formatPrice(unitPrice)}</strong>
-                            </p>
-                          </div>
+                            {/* BÊN PHẢI: ĐIỀU CHỈNH SỐ LƯỢNG */}
+                            <div className="cart-item-right">
+                                <div className="cart-quantity">
+                                    <button
+                                        type="button"
+                                        disabled={quantity <= 1}
+                                        onClick={() =>
+                                            handleUpdateCart(variantId, quantity - 1)
+                                        }
+                                    >
+                                        −
+                                    </button>
 
-                          <div className="cart-item-right">
-                            <div className="cart-quantity">
-                              <button
-                                type="button"
-                                disabled={quantity <= 1}
-                                onClick={() =>
-                                  handleUpdateCart(variantId, quantity - 1)
-                                }
-                              >
-                                −
-                              </button>
+                                    <input
+                                        key={`${variantId}-${quantity}`}
+                                        type="number"
+                                        min="1"
+                                        max={stock}
+                                        step="1"
+                                        defaultValue={quantity}
+                                        aria-label="Số lượng sản phẩm"
+                                        onBlur={(event) => {
+                                            const value = event.currentTarget.value.trim();
+                                            const newQuantity = Number(value);
 
-                              <input
-                                key={`${variantId}-${quantity}`}
-                                type="number"
-                                min="1"
-                                max={stock}
-                                step="1"
-                                defaultValue={quantity}
-                                aria-label="Số lượng sản phẩm"
-                                onBlur={(event) => {
-                                  const value = event.currentTarget.value.trim();
-                                  const newQuantity = Number(value);
+                                            if (
+                                                value === "" ||
+                                                !Number.isInteger(newQuantity) ||
+                                                newQuantity < 1
+                                            ) {
+                                                alert("Số lượng phải là số nguyên lớn hơn 0.");
+                                                event.currentTarget.value = String(quantity);
+                                                return;
+                                            }
 
-                                  if (
-                                    value === "" ||
-                                    !Number.isInteger(newQuantity) ||
-                                    newQuantity < 1
-                                  ) {
-                                    alert("Số lượng phải là số nguyên lớn hơn 0.");
-                                    event.currentTarget.value = String(quantity);
-                                    return;
-                                  }
+                                            if (newQuantity > stock) {
+                                                alert(
+                                                    `Số lượng vượt quá tồn kho. Hiện chỉ còn ${stock} sản phẩm.`
+                                                );
+                                                event.currentTarget.value = String(quantity);
+                                                return;
+                                            }
 
-                                  if (newQuantity > stock) {
-                                    alert(
-                                      `Số lượng vượt quá tồn kho. Hiện chỉ còn ${stock} sản phẩm.`
-                                    );
-                                    event.currentTarget.value = String(quantity);
-                                    return;
-                                  }
+                                            if (newQuantity !== quantity) {
+                                                handleUpdateCart(variantId, newQuantity);
+                                            }
+                                        }}
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Enter") {
+                                                event.currentTarget.blur();
+                                            }
+                                        }}
+                                    />
 
-                                  if (newQuantity !== quantity) {
-                                    handleUpdateCart(variantId, newQuantity);
-                                  }
-                                }}
-                                onKeyDown={(event) => {
-                                  if (event.key === "Enter") {
-                                    event.currentTarget.blur();
-                                  }
-                                }}
-                              />
-
-                              <button
-                                type="button"
-                                disabled={quantity >= stock}
-                                onClick={() =>
-                                  handleUpdateCart(variantId, quantity + 1)
-                                }
-                              >
-                                +
-                              </button>
+                                    <button
+                                        type="button"
+                                        disabled={quantity >= stock}
+                                        onClick={() =>
+                                            handleUpdateCart(variantId, quantity + 1)
+                                        }
+                                    >
+                                        +
+                                    </button>
+                                </div>
                             </div>
-
-                            <p className="cart-item-total">
-                              <strong>{formatPrice(itemTotal)}</strong>
-                            </p>
-
-                            <button
-                              type="button"
-                              className="cart-item-delete-icon"
-                              title="Xóa sản phẩm"
-                              aria-label="Xóa sản phẩm"
-                              onClick={async () => {
-                                await handleRemoveCart(variantId);
-                                setSelectedCartItems((prev) =>
-                                  prev.filter((id) => id !== variantId)
-                                );
-                              }}
-                            >
-                              🗑
-                            </button>
-                          </div>
                         </div>
                       </div>
                     );
@@ -2398,35 +2393,110 @@ function getProductImageUrl(imageUrl) {
 
                   <div className="checkout-order-summary">
                     <h3>Chi tiết thanh toán</h3>
-                    {reorderCheckoutOnly && (
-                      <div className="reorder-product-list">
-                        <h4>Sản phẩm trong đơn hàng</h4>
+                        {/* Danh sách sản phẩm và thông tin biến thể */}
+                        <div className="reorder-product-list">
+                            <h4>Sản phẩm trong đơn hàng</h4>
 
-                        {reorderItems.map((item) => (
-                          <div
-                            className="reorder-product-item"
-                            key={item.variantId}
-                          >
-                            <img
-                              src={item.imageUrl || `${IMAGE_ROOT}/Banner/1.jpg`}
-                              alt={item.productName}
-                              onError={(event) => {
-                                event.currentTarget.src = `${IMAGE_ROOT}/Banner/1.jpg`;
-                              }}
-                            />
+                            {reorderCheckoutOnly ? (
+                                // Trường hợp mua lại đơn hàng
+                                reorderItems.map((item) => (
+                                    <div
+                                        className="reorder-product-item"
+                                        key={item.variantId}
+                                    >
+                                        <img
+                                            src={
+                                                item.imageUrl ||
+                                                `${IMAGE_ROOT}/Banner/1.jpg`
+                                            }
+                                            alt={item.productName}
+                                            onError={(event) => {
+                                                event.currentTarget.src =
+                                                    `${IMAGE_ROOT}/Banner/1.jpg`;
+                                            }}
+                                        />
 
-                            <div>
-                              <strong>{item.productName}</strong>
-                              <p>
-                                Màu: {item.color} | Size: {item.size}
-                              </p>
-                              <p>Số lượng: {item.quantity}</p>
-                              <p>{formatPrice(item.unitPrice * item.quantity)}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                                        <div>
+                                            <strong>{item.productName}</strong>
+                                            <p>Màu: {item.color || "—"} / Size: {item.size || "—"}</p>
+                                            <p>Số lượng: {item.quantity}</p>
+                                            <p>
+                                              <strong>{formatPrice(item.unitPrice)}</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                // Trường hợp đặt hàng từ giỏ hàng
+                                cartItems
+                                    .filter((item) => {
+                                        const variantId =
+                                            item.variantId ?? item.VariantId;
+
+                                        return selectedCartItems.some(
+                                            (id) => String(id) === String(variantId)
+                                        );
+                                    })
+                                    .map((item) => {
+                                        const variantId =
+                                            item.variantId ?? item.VariantId;
+
+                                        const productName =
+                                            item.productName ?? item.ProductName;
+
+                                        const color =
+                                            item.color ?? item.Color ?? "—";
+
+                                        const size =
+                                            item.size ?? item.Size ?? "—";
+
+                                        const quantity = Number(
+                                            item.quantity ?? item.Quantity ?? 0
+                                        );
+
+                                        const unitPrice = Number(
+                                            item.unitPrice ?? item.UnitPrice ?? 0
+                                        );
+
+                                        const image =
+                                            item.variantImageUrl ??
+                                            item.VariantImageUrl ??
+                                            item.imageUrl ??
+                                            item.ImageUrl;
+
+                                        const totalPrice = unitPrice * quantity;
+
+                                        return (
+                                            <div
+                                                className="reorder-product-item"
+                                                key={variantId}
+                                            >
+                                                <img
+                                                    src={
+                                                        image
+                                                            ? getProductImageUrl(image)
+                                                            : `${IMAGE_ROOT}/Banner/1.jpg`
+                                                    }
+                                                    alt={productName}
+                                                    onError={(event) => {
+                                                        event.currentTarget.src =
+                                                            `${IMAGE_ROOT}/Banner/1.jpg`;
+                                                    }}
+                                                />
+
+                                                <div>
+                                                    <strong>{productName}</strong>
+                                                    <p>Màu: {color} / Size: {size}</p>
+                                                    <p>Số lượng: {quantity}</p>
+                                                    <p>
+                                                        <strong>{formatPrice(unitPrice)}</strong>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                            )}
+                        </div>
 
                     <div className="cart-price-row">
                       <span>Tiền hàng:</span>

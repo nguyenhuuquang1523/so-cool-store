@@ -140,6 +140,8 @@ function AdminStatistics({
     const today = new Date();
 
     const [activeModal, setActiveModal] = useState(null);
+    // Admin đang được xem chi tiết đơn hủy
+    const [selectedCancelledCustomer, setSelectedCancelledCustomer] = useState(null);
 
     const [filterMode, setFilterMode] = useState("week");
 
@@ -886,166 +888,192 @@ const excludedCompletedOrderAmount =
 
     </div>
 
-    {/* Danh sách chi tiết */}
+            {/* Danh sách chi tiết */}
 
-    {excludedCompletedOrders.length === 0 ? (
+            {excludedCompletedOrders.length === 0 ? (
 
-        <div className="admin-statistics-empty">
-            Không có đơn hàng hoàn thành nào bị loại khỏi doanh thu
-            trong khoảng thời gian này.
-        </div>
+                <div className="admin-statistics-empty">
+                    Không có đơn hàng hoàn thành nào bị loại khỏi doanh thu
+                    trong khoảng thời gian này.
+                </div>
 
-    ) : (
+            ) : (
 
-        <div className="admin-statistics-table-wrapper">
+                <div className="admin-statistics-table-wrapper">
 
-            <table className="admin-statistics-table">
+                    <table className="admin-statistics-table">
 
-                <thead>
-                    <tr>
-                        <th>STT</th>
-                        <th>Mã đơn hàng</th>
-                        <th>Khách hàng</th>
-                        <th>Ngày đặt</th>
-                        <th>Phương thức thanh toán</th>
-                        <th>Trạng thái thanh toán</th>
-                        <th>Giá trị đơn</th>
-                        <th>Lý do không tính doanh thu</th>
-                    </tr>
-                </thead>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã đơn hàng</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Phương thức thanh toán</th>
+                                <th>Trạng thái thanh toán</th>
+                                <th>Giá trị đơn</th>
+                                <th>Lý do không tính doanh thu</th>
+                            </tr>
+                        </thead>
 
-                <tbody>
-                    {excludedCompletedOrders.map((order, index) => (
+                        <tbody>
+                            {excludedCompletedOrders.map((order, index) => (
 
-                        <tr key={order.orderId ?? index}>
+                                <tr key={order.orderId ?? index}>
 
-                            <td>{index + 1}</td>
+                                    <td>{index + 1}</td>
 
-                            <td className="admin-table-primary">
-                                {order.orderCode || `#${order.orderId}`}
-                            </td>
+                                    <td className="admin-table-primary">
+                                        {order.orderCode || `#${order.orderId}`}
+                                    </td>
 
-                            <td>
-                                {order.customerName || "—"}
-                            </td>
+                                    <td>
+                                        {order.customerName || "—"}
+                                    </td>
 
-                            <td>
-                                {formatDateTime(order.orderDate)}
-                            </td>
+                                    <td>
+                                        {formatDateTime(order.orderDate)}
+                                    </td>
 
-                            <td>
-                                {order.paymentMethod === "BankTransfer"
-                                    ? "Chuyển khoản"
-                                    : order.paymentMethod === "COD"
-                                        ? "Thanh toán khi nhận hàng"
-                                        : order.paymentMethod || "—"}
-                            </td>
+                                    <td>
+                                        {order.paymentMethod === "BankTransfer"
+                                            ? "Chuyển khoản"
+                                            : order.paymentMethod === "COD"
+                                                ? "Thanh toán khi nhận hàng"
+                                                : order.paymentMethod || "—"}
+                                    </td>
 
-                            <td>
-                                {getStatusLabel(order.paymentStatus)}
-                            </td>
+                                    <td>
+                                        {getStatusLabel(order.paymentStatus)}
+                                    </td>
 
-                            <td>
-                                {formatCurrency(order.totalAmount)}
-                            </td>
+                                    <td>
+                                        {formatCurrency(order.totalAmount)}
+                                    </td>
 
-                            <td>
-                                <span className="admin-excluded-reason">
-                                    {order.exclusionReason || "Chưa xác định lý do"}
-                                </span>
-                            </td>
+                                    <td>
+                                        <span className="admin-excluded-reason">
+                                            {order.exclusionReason || "Chưa xác định lý do"}
+                                        </span>
+                                    </td>
 
-                        </tr>
+                                </tr>
 
-                    ))}
-                </tbody>
+                            ))}
+                        </tbody>
 
-            </table>
+                    </table>
 
-        </div>
+                </div>
 
-    )}
+            )}
 
-</section>
+        </section>
 
 
-                    {/* =====================================
-                        8. KHÁCH HÀNG CÓ NHIỀU ĐƠN HỦY
-                    ====================================== */}
 
-                    <section className="admin-statistics-section">
+            {/* =====================================
+                8. KHÁCH HÀNG CÓ NHIỀU ĐƠN HỦY
+            ====================================== */}
 
-                        <div className="admin-statistics-section-heading">
-                            <div>
-                                <h3>Khách hàng có nhiều đơn hủy</h3>
+            <section className="admin-statistics-section">
 
-                                <p>
-                                    Thống kê số lượng và tỷ lệ đơn hàng bị hủy
-                                </p>
-                                <InfoNote>
-    Tỷ lệ hủy được tính bằng số đơn đã hủy chia cho tổng số
-    đơn hàng của khách hàng trong kỳ, nhân với 100%.
-    Giá trị đơn hủy là tổng giá trị các đơn đã hủy.
-</InfoNote>
-                            </div>
-                        </div>
+                <div className="admin-statistics-section-heading">
+                    <div>
+                        <h3>Khách hàng có nhiều đơn hủy</h3>
 
-                        {topCancelledCustomers.length === 0 ? (
-                            <p className="admin-statistics-empty">
-                                Chưa có dữ liệu đơn hàng bị hủy.
-                            </p>
-                        ) : (
-                            <div className="admin-statistics-table-wrapper">
-                                <table className="admin-statistics-table">
+                        <p>
+                            Thống kê số lượng, tỷ lệ và giá trị đơn hàng bị hủy
+                            của từng khách hàng trong kỳ.
+                        </p>
 
-                                    <thead>
-                                        <tr>
-                                            <th>STT</th>
-                                            <th>Khách hàng</th>
-                                            <th>Email</th>
-                                            <th>Tổng đơn</th>
-                                            <th>Đơn đã hủy</th>
-                                            <th>Tỷ lệ hủy</th>
-                                            <th>Giá trị đơn hủy</th>
-                                        </tr>
-                                    </thead>
+                        <InfoNote>
+                            Tỷ lệ hủy được tính bằng số đơn đã hủy chia cho tổng số
+                            đơn hàng của khách hàng trong kỳ, nhân với 100%.
+                            Giá trị đơn hủy là tổng giá trị các đơn đã hủy.
+                            Nhấn Xem chi tiết để xem người hủy và lý do hủy từng đơn.
+                        </InfoNote>
+                    </div>
+                </div>
 
-                                    <tbody>
-                                        {topCancelledCustomers.map((customer, index) => (
-                                            <tr key={customer.userId ?? index}>
-                                                <td>{index + 1}</td>
+                {topCancelledCustomers.length === 0 ? (
 
-                                                <td className="admin-table-primary">
-                                                    {customer.fullName || "—"}
-                                                </td>
+                    <p className="admin-statistics-empty">
+                        Chưa có dữ liệu đơn hàng bị hủy.
+                    </p>
 
-                                                <td>{customer.email || "—"}</td>
+                ) : (
 
-                                                <td>
-                                                    {formatNumber(customer.totalOrders)}
-                                                </td>
+                    <div className="admin-statistics-table-wrapper">
 
-                                                <td>
-                                                    {formatNumber(customer.cancelledOrders)}
-                                                </td>
+                        <table className="admin-statistics-table">
 
-                                                <td>
-                                                    <span className="admin-cancellation-rate">
-                                                        {Number(customer.cancellationRate || 0).toFixed(2)}%
-                                                    </span>
-                                                </td>
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Khách hàng</th>
+                                    <th>Email</th>
+                                    <th>Tổng đơn</th>
+                                    <th>Đơn đã hủy</th>
+                                    <th>Tỷ lệ hủy</th>
+                                    <th>Giá trị đơn hủy</th>
+                                    <th>Chi tiết</th>
+                                </tr>
+                            </thead>
 
-                                                <td>
-                                                    {formatCurrency(customer.cancelledAmount)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
+                            <tbody>
+                                {topCancelledCustomers.map((customer, index) => (
 
-                                </table>
-                            </div>
-                        )}
-                    </section>
+                                    <tr key={customer.userId ?? index}>
+
+                                        <td>{index + 1}</td>
+
+                                        <td className="admin-table-primary">
+                                            {customer.fullName || "—"}
+                                        </td>
+
+                                        <td>{customer.email || "—"}</td>
+
+                                        <td>
+                                            {formatNumber(customer.totalOrders)}
+                                        </td>
+
+                                        <td>
+                                            {formatNumber(customer.cancelledOrders)}
+                                        </td>
+
+                                        <td>
+                                            <span className="admin-cancellation-rate">
+                                                {Number(customer.cancellationRate || 0).toFixed(2)}%
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {formatCurrency(customer.cancelledAmount)}
+                                        </td>
+
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="admin-cancelled-detail-button"
+                                                onClick={() => setSelectedCancelledCustomer(customer)}
+                                            >
+                                                Xem chi tiết
+                                            </button>
+                                        </td>
+
+                                    </tr>
+
+                                ))}
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                )}
+
+            </section>
 
                 </>
             )}
@@ -1295,6 +1323,143 @@ const excludedCompletedOrderAmount =
                             <button
                                 type="button"
                                 onClick={() => setActiveModal(null)}
+                            >
+                                Đóng
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
+            {/* =====================================
+                MODAL CHI TIẾT CÁC ĐƠN ĐÃ HỦY
+            ====================================== */}
+
+            {selectedCancelledCustomer && (
+                <div
+                    className="admin-statistics-modal-overlay"
+                    onClick={() => setSelectedCancelledCustomer(null)}
+                >
+                    <div
+                        className="admin-statistics-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="cancelled-customer-modal-title"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        <div className="admin-statistics-modal-header">
+                            <div>
+                                <h3 id="cancelled-customer-modal-title">
+                                    Chi tiết đơn hàng đã hủy
+                                </h3>
+
+                                <p>
+                                    {selectedCancelledCustomer.fullName || "Khách hàng"}
+                                    {" — "}
+                                    {selectedCancelledCustomer.email || "—"}
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="admin-statistics-modal-close"
+                                onClick={() => setSelectedCancelledCustomer(null)}
+                                aria-label="Đóng"
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="admin-statistics-modal-body">
+
+                            <div className="admin-statistics-modal-total">
+                                <span>
+                                    Tổng số đơn đã hủy
+                                </span>
+
+                                <strong>
+                                    {formatNumber(
+                                        selectedCancelledCustomer.cancelledOrders
+                                    )}
+                                </strong>
+                            </div>
+
+                            <div className="admin-statistics-table-wrapper">
+
+                                <table className="admin-statistics-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>STT</th>
+                                            <th>Mã đơn hàng</th>
+                                            <th>Ngày hủy</th>
+                                            <th>Người hủy</th>
+                                            <th>Lý do hủy</th>
+                                            <th>Giá trị đơn</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {Array.isArray(
+                                            selectedCancelledCustomer.cancelledOrderDetails
+                                        ) &&
+                                        selectedCancelledCustomer.cancelledOrderDetails.length > 0 ? (
+
+                                            selectedCancelledCustomer.cancelledOrderDetails.map(
+                                                (order, index) => (
+
+                                                    <tr key={order.orderId ?? index}>
+
+                                                        <td>{index + 1}</td>
+
+                                                        <td className="admin-table-primary">
+                                                            {order.orderCode || `#${order.orderId}`}
+                                                        </td>
+
+                                                        <td>
+                                                            {formatDateTime(order.cancelledAt)}
+                                                        </td>
+
+                                                        <td>
+                                                            {order.cancelledBy || "—"}
+                                                        </td>
+
+                                                        <td>
+                                                            {order.cancellationReason || "Không xác định"}
+                                                        </td>
+
+                                                        <td>
+                                                            {formatCurrency(order.totalAmount)}
+                                                        </td>
+
+                                                    </tr>
+
+                                                )
+                                            )
+
+                                        ) : (
+
+                                            <tr>
+                                                <td colSpan="6" className="admin-statistics-empty">
+                                                    Khách hàng chưa có dữ liệu chi tiết đơn hủy.
+                                                </td>
+                                            </tr>
+
+                                        )}
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                        <div className="admin-statistics-modal-footer">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedCancelledCustomer(null)}
                             >
                                 Đóng
                             </button>

@@ -624,8 +624,8 @@ export async function getOrderDetail(orderId) {
     );
 }
 
-// Hủy đơn hàng
-export async function cancelOrder(orderId) {
+// Hủy đơn hàng kèm lý do
+export async function cancelOrder(orderId, cancellationData) {
     const token = getToken();
 
     if (!token) {
@@ -636,7 +636,11 @@ export async function cancelOrder(orderId) {
 
     return apiRequest(
         "POST",
-        `/orders/${orderId}/cancel`
+        `/orders/${orderId}/cancel`,
+        {
+            cancellationReason: cancellationData.cancellationReason,
+            cancellationNote: cancellationData.cancellationNote || ""
+        }
     );
 }
 
@@ -675,7 +679,8 @@ export async function getOrderDetailAdmin(orderId) {
 // Admin cập nhật trạng thái đơn hàng
 export async function updateOrderStatusAdmin(
     orderId,
-    status
+    status,
+    cancellationData = null
 ) {
     const token = getToken();
 
@@ -683,10 +688,20 @@ export async function updateOrderStatusAdmin(
         throw new Error("Bạn cần đăng nhập.");
     }
 
+    const requestData = {
+        status,
+        ...(status === "Cancelled" && cancellationData
+            ? {
+                cancellationReason: cancellationData.cancellationReason,
+                cancellationNote: cancellationData.cancellationNote || ""
+            }
+            : {})
+    };
+
     return apiRequest(
         "PUT",
         `/orders/admin/${orderId}/status`,
-        { status }
+        requestData
     );
 }
 

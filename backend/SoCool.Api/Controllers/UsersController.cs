@@ -26,8 +26,7 @@ public class UsersController : ControllerBase
         [FromQuery] string? search,
         [FromQuery] string? status)
     {
-        var query = _context.Users
-            .Where(u => u.Role == "Customer");
+       var query = _context.Users.AsQueryable();
 
         // Tìm kiếm theo tên, email hoặc số điện thoại
         if (!string.IsNullOrWhiteSpace(search))

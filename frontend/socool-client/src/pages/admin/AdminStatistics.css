@@ -1126,3 +1126,47 @@
         grid-template-columns: 1fr;
     }
 }
+
+.admin-cancellation-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-cancellation-summary > div {
+    padding: 18px;
+    background: #fff7f7;
+    border: 1px solid #f3cccc;
+    border-radius: 10px;
+}
+
+.admin-cancellation-summary span {
+    display: block;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.admin-cancellation-summary strong {
+    font-size: 25px;
+    color: #b42318;
+}
+/* Nút xem chi tiết - màu xanh lá */
+.admin-cancelled-detail-button {
+    padding: 7px 12px;
+    border: 1px solid #16a34a;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.admin-cancelled-detail-button:hover {
+    background: #16a34a;
+    color: #fff;
+}
+

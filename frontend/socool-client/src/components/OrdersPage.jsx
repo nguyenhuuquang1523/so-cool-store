@@ -153,6 +153,20 @@ function OrdersPage({
     const [cancelLoading, setCancelLoading] = useState(false);
     const [cancelError, setCancelError] = useState("");
 
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [cancellationReason, setCancellationReason] = useState("");
+    const [cancellationNote, setCancellationNote] = useState("");
+
+    const cancellationReasons = [
+        "Đổi ý, không còn nhu cầu mua",
+        "Đặt nhầm sản phẩm hoặc số lượng",
+        "Tìm được sản phẩm khác phù hợp hơn",
+        "Giá sản phẩm hoặc phí vận chuyển cao",
+        "Muốn thay đổi địa chỉ nhận hàng",
+        "Thời gian giao hàng quá lâu",
+        "Lý do khác"
+    ];
+
     const [reorderLoading, setReorderLoading] = useState(false);
 
     // Thanh toán
@@ -248,115 +262,115 @@ function OrdersPage({
     }, []);
 
     // Tự động kiểm tra trạng thái đánh giá khi tải danh sách đơn hàng
-useEffect(() => {
-    let isMounted = true;
+    useEffect(() => {
+        let isMounted = true;
 
-    async function loadReviewedOrders() {
-        const completedOrders = orders.filter(
-            order => getOrderStatus(order) === "Completed"
-        );
+        async function loadReviewedOrders() {
+            const completedOrders = orders.filter(
+                order => getOrderStatus(order) === "Completed"
+            );
 
-        for (const order of completedOrders) {
-            const orderId = getOrderId(order);
+            for (const order of completedOrders) {
+                const orderId = getOrderId(order);
 
-            if (!orderId || checkedReviewOrders.current.has(Number(orderId))) {
-                continue;
-            }
-
-            // Đánh dấu đã kiểm tra để tránh gọi API lặp lại
-            checkedReviewOrders.current.add(Number(orderId));
-
-            try {
-                const detail = await getOrderDetail(orderId);
-                const details = getOrderDetails(detail);
-
-                const productIds = [
-    ...new Set(
-        details
-            .map(item => getProductId(item))
-            .filter(id => id > 0)
-    )
-];
-
-if (productIds.length === 0) continue;
-
-const results = await Promise.all(
-    productIds.map(productId =>
-        getProductReviews(productId)
-    )
-);
-
-let hasReview = false;
-const reviewsMap = {};
-
-results.forEach((result, index) => {
-    const productId = productIds[index];
-
-    const reviews =
-        result?.reviews ?? result?.Reviews ?? [];
-
-    reviews.forEach(review => {
-        const isMine =
-            (review.isMine ?? review.IsMine) === true;
-
-        const reviewOrderId = Number(
-            review.orderId ?? review.OrderId
-        );
-
-        const reviewProductId = Number(
-            review.productId ?? review.ProductId
-        );
-
-        const variantId = Number(
-            review.variantId ?? review.VariantId ?? 0
-        );
-
-        if (
-            isMine &&
-            reviewOrderId === Number(orderId) &&
-            reviewProductId === productId &&
-            variantId > 0
-        ) {
-            hasReview = true;
-
-            reviewsMap[
-                getReviewKey(orderId, variantId)
-            ] = review;
-        }
-    });
-});
-
-                if (isMounted) {
-                    setReviewedOrders(current => ({
-                        ...current,
-                        [orderId]: hasReview
-                    }));
-
-                    setReviewedProducts(current => ({
-                        ...current,
-                        ...reviewsMap
-                    }));
+                if (!orderId || checkedReviewOrders.current.has(Number(orderId))) {
+                    continue;
                 }
-            } catch (err) {
-                console.error(
-                    `Không thể kiểm tra đánh giá đơn hàng ${orderId}:`,
-                    err
-                );
 
-                // Cho phép kiểm tra lại nếu API gặp lỗi
-                checkedReviewOrders.current.delete(Number(orderId));
+                // Đánh dấu đã kiểm tra để tránh gọi API lặp lại
+                checkedReviewOrders.current.add(Number(orderId));
+
+                try {
+                    const detail = await getOrderDetail(orderId);
+                    const details = getOrderDetails(detail);
+
+                    const productIds = [
+        ...new Set(
+            details
+                .map(item => getProductId(item))
+                .filter(id => id > 0)
+        )
+    ];
+
+    if (productIds.length === 0) continue;
+
+    const results = await Promise.all(
+        productIds.map(productId =>
+            getProductReviews(productId)
+        )
+    );
+
+    let hasReview = false;
+    const reviewsMap = {};
+
+    results.forEach((result, index) => {
+        const productId = productIds[index];
+
+        const reviews =
+            result?.reviews ?? result?.Reviews ?? [];
+
+        reviews.forEach(review => {
+            const isMine =
+                (review.isMine ?? review.IsMine) === true;
+
+            const reviewOrderId = Number(
+                review.orderId ?? review.OrderId
+            );
+
+            const reviewProductId = Number(
+                review.productId ?? review.ProductId
+            );
+
+            const variantId = Number(
+                review.variantId ?? review.VariantId ?? 0
+            );
+
+            if (
+                isMine &&
+                reviewOrderId === Number(orderId) &&
+                reviewProductId === productId &&
+                variantId > 0
+            ) {
+                hasReview = true;
+
+                reviewsMap[
+                    getReviewKey(orderId, variantId)
+                ] = review;
+            }
+        });
+    });
+
+                    if (isMounted) {
+                        setReviewedOrders(current => ({
+                            ...current,
+                            [orderId]: hasReview
+                        }));
+
+                        setReviewedProducts(current => ({
+                            ...current,
+                            ...reviewsMap
+                        }));
+                    }
+                } catch (err) {
+                    console.error(
+                        `Không thể kiểm tra đánh giá đơn hàng ${orderId}:`,
+                        err
+                    );
+
+                    // Cho phép kiểm tra lại nếu API gặp lỗi
+                    checkedReviewOrders.current.delete(Number(orderId));
+                }
             }
         }
-    }
 
-    if (orders.length > 0) {
-        loadReviewedOrders();
-    }
+        if (orders.length > 0) {
+            loadReviewedOrders();
+        }
 
-    return () => {
-        isMounted = false;
-    };
-}, [orders]);
+        return () => {
+            isMounted = false;
+        };
+    }, [orders]);
 
     // Khôi phục vị trí cuộn
     useEffect(() => {
@@ -407,11 +421,10 @@ results.forEach((result, index) => {
         }
     }
 
-    // Hủy đơn hàng
-    async function handleCancelOrder() {
+    // Mở hộp thoại chọn lý do hủy
+    function handleOpenCancelModal() {
         if (!selectedOrder || cancelLoading) return;
 
-        const orderId = getOrderId(selectedOrder);
         const status = getOrderStatus(selectedOrder);
 
         if (!["Pending", "Confirmed"].includes(status)) {
@@ -419,22 +432,56 @@ results.forEach((result, index) => {
             return;
         }
 
-        const confirmed = window.confirm(
-            `Bạn có chắc chắn muốn hủy đơn hàng #${orderId} không?`
-        );
+        setCancellationReason("");
+        setCancellationNote("");
+        setCancelError("");
+        setShowCancelModal(true);
+    }
 
-        if (!confirmed) return;
+    // Xác nhận hủy đơn hàng
+    async function handleCancelOrder() {
+        if (!selectedOrder || cancelLoading) return;
+
+        if (!cancellationReason) {
+            setCancelError("Vui lòng chọn lý do hủy đơn hàng.");
+            return;
+        }
+
+        if (
+            cancellationReason === "Lý do khác" &&
+            !cancellationNote.trim()
+        ) {
+            setCancelError("Vui lòng nhập lý do cụ thể.");
+            return;
+        }
+
+        if (cancellationNote.trim().length > 500) {
+            setCancelError("Ghi chú không được vượt quá 500 ký tự.");
+            return;
+        }
+
+        const orderId = getOrderId(selectedOrder);
 
         try {
             setCancelLoading(true);
             setCancelError("");
 
-            await cancelOrder(orderId);
+            await cancelOrder(orderId, {
+                cancellationReason: cancellationReason,
+                cancellationNote: cancellationNote.trim()
+            });
 
             const updatedOrders = await getMyOrders();
+
             setOrders(Array.isArray(updatedOrders) ? updatedOrders : []);
 
+            // Đóng các hộp thoại
+            setShowCancelModal(false);
             setSelectedOrder(null);
+
+            setCancellationReason("");
+            setCancellationNote("");
+
             alert("Hủy đơn hàng thành công!");
         } catch (err) {
             setCancelError(
@@ -1025,6 +1072,36 @@ if (nextVariant) {
                                 {getStatus(getOrderStatus(selectedOrder))}
                             </p>
 
+                            {getOrderStatus(selectedOrder) === "Cancelled" && (
+                                <div className="order-cancellation-info">
+                                    <h3>Thông tin hủy đơn hàng</h3>
+
+                                    <p>
+                                        <strong>Lý do hủy:</strong>{" "}
+                                        {selectedOrder.cancellationReason ??
+                                            selectedOrder.CancellationReason ??
+                                            "Chưa có thông tin"}
+                                    </p>
+
+                                    {(selectedOrder.cancellationNote ??
+                                        selectedOrder.CancellationNote) && (
+                                        <p>
+                                            <strong>Ghi chú:</strong>{" "}
+                                            {selectedOrder.cancellationNote ??
+                                                selectedOrder.CancellationNote}
+                                        </p>
+                                    )}
+
+                                    <p>
+                                        <strong>Thời gian hủy:</strong>{" "}
+                                        {formatDate(
+                                            selectedOrder.cancelledAt ??
+                                            selectedOrder.CancelledAt
+                                        )}
+                                    </p>
+                                </div>
+                            )}
+
                             <p>
                                 <strong>Phương thức thanh toán:</strong>{" "}
                                 {getPaymentMethod(
@@ -1127,7 +1204,7 @@ if (nextVariant) {
                                 <button
                                     type="button"
                                     className="order-cancel-button"
-                                    onClick={handleCancelOrder}
+                                    onClick={handleOpenCancelModal}
                                     disabled={cancelLoading}
                                 >
                                     {cancelLoading
@@ -1136,6 +1213,124 @@ if (nextVariant) {
                                 </button>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* MODAL CHỌN LÝ DO HỦY ĐƠN */}
+            {showCancelModal && (
+                <div
+                    className="order-detail-overlay order-cancel-overlay"
+                    onClick={() => {
+                        if (!cancelLoading) {
+                            setShowCancelModal(false);
+                            setCancelError("");
+                        }
+                    }}
+                >
+                    <div
+                        className="order-review-modal"
+                        onClick={event => event.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            className="order-detail-close"
+                            onClick={() => {
+                                setShowCancelModal(false);
+                                setCancelError("");
+                            }}
+                            disabled={cancelLoading}
+                        >
+                            ×
+                        </button>
+
+                        <h2>Hủy đơn hàng</h2>
+
+                        <p>
+                            Đơn hàng: <strong>{getOrderCode(selectedOrder)}</strong>
+                        </p>
+
+                        <div className="order-review-field">
+                            <label htmlFor="cancellation-reason">
+                                Vì sao bạn muốn hủy đơn hàng?
+                            </label>
+
+                            <select
+                                id="cancellation-reason"
+                                value={cancellationReason}
+                                onChange={event => {
+                                    setCancellationReason(event.target.value);
+                                    setCancelError("");
+                                }}
+                                disabled={cancelLoading}
+                                required
+                            >
+                                <option value="">-- Chọn lý do hủy --</option>
+
+                                {cancellationReasons.map(reason => (
+                                    <option key={reason} value={reason}>
+                                        {reason}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {cancellationReason === "Lý do khác" && (
+                            <div className="order-review-field">
+                                <label htmlFor="cancellation-note">
+                                    Nội dung lý do hủy
+                                </label>
+
+                                <textarea
+                                    id="cancellation-note"
+                                    value={cancellationNote}
+                                    onChange={event => {
+                                        setCancellationNote(event.target.value);
+                                        setCancelError("");
+                                    }}
+                                    placeholder="Vui lòng cho biết lý do cụ thể..."
+                                    rows={4}
+                                    maxLength={500}
+                                    disabled={cancelLoading}
+                                    required
+                                />
+
+                                <small>
+                                    {cancellationNote.length}/500 ký tự
+                                </small>
+                            </div>
+                        )}
+
+                        {cancelError && (
+                            <div className="profile-error">
+                                {cancelError}
+                            </div>
+                        )}
+
+                        <div className="order-review-actions">
+                            <button
+                                type="button"
+                                className="order-review-cancel"
+                                onClick={() => {
+                                    setShowCancelModal(false);
+                                    setCancelError("");
+                                }}
+                                disabled={cancelLoading}
+                            >
+                                Quay lại
+                            </button>
+
+                            <button
+                                type="button"
+                                className="order-cancel-button"
+                                onClick={handleCancelOrder}
+                                disabled={cancelLoading}
+                            >
+                                {cancelLoading
+                                    ? "Đang hủy..."
+                                    : "Xác nhận hủy đơn"}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
