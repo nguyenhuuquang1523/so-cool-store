@@ -360,22 +360,22 @@ public class StatisticsController : ControllerBase
 
         // 11. Thống kê khách hàng có nhiều đơn hủy
         // Lọc theo thời điểm hủy đơn trong khoảng thời gian đang chọn
+        // Lấy tất cả đơn đã hủy, kể cả đơn cũ chưa có thời điểm hủy.
+        // Nếu CancelledAt không có dữ liệu thì sử dụng OrderDate thay thế.
         var cancellationQuery = _context.Orders
             .AsNoTracking()
-            .Where(o =>
-                o.Status == "Cancelled" &&
-                o.CancelledAt.HasValue);
+            .Where(o => o.Status == "Cancelled");
 
         if (startDate.HasValue)
         {
             cancellationQuery = cancellationQuery.Where(o =>
-                o.CancelledAt!.Value >= startDate.Value);
+                (o.CancelledAt ?? o.OrderDate) >= startDate.Value);
         }
 
         if (endExclusive.HasValue)
         {
             cancellationQuery = cancellationQuery.Where(o =>
-                o.CancelledAt!.Value < endExclusive.Value);
+                (o.CancelledAt ?? o.OrderDate) < endExclusive.Value);
         }
 
         // Lấy chi tiết từng đơn hủy của khách hàng đã đăng nhập
@@ -393,7 +393,7 @@ public class StatisticsController : ControllerBase
                     : null,
                 orderId = o.OrderId,
                 orderCode = o.OrderCode,
-                cancelledAt = o.CancelledAt,
+                cancelledAt = o.CancelledAt ?? o.OrderDate,
                 cancelledBy = o.CancelledBy,
                 cancellationReason =
                     string.IsNullOrWhiteSpace(o.CancellationReason)
